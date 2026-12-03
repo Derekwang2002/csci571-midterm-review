@@ -23,21 +23,21 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "先判断选择器是否匹配，再在适用声明中比较层叠。相同来源、重要性和层的普通规则下，通常按 ID、class/attribute/pseudo-class、元素三档比较 specificity；相同再看后写者。继承只在属性适用时补值，不等于父元素选择器权重与子元素直接规则竞争。",
-        "content-box 的 width 只指内容区；border-box 的 width 包含 padding 与 border，不含 margin。relative 保留原位置；absolute 脱离普通流，并根据包含块定位。"
+        "算一个元素最终的样式分两步：先看哪些规则的**选择器**选中了它；如果多条规则设了同一个属性，再按**层叠**规则决定谁赢。在来源、重要性相同时，比较**优先级**（specificity）：按 ID 个数、class/属性/伪类个数、元素名个数三档依次比，一样再看谁写在后面。**继承**是父元素的某些属性（如文字颜色）传给子元素，只在子元素没有直接规则时才起作用。",
+        "**盒模型**：每个元素是一个盒子，从里到外是内容、padding（内边距）、border（边框）、margin（外边距）。默认 `content-box` 下，width 只算内容区；`border-box` 下，width 包含 padding 和 border，都不含 margin。定位：`relative` 相对自己原来的位置偏移，原位置仍占着；`absolute` 脱离正常排版，相对最近的已定位祖先来放。"
       ],
       "takeaways": [
-        "!important 不是简单给 specificity 加分。",
-        "计算外占宽度时分清 width 的盒子范围。"
+        "!important 不是简单地给优先级加分，它属于另一层比较。",
+        "算盒子宽度时，先确认 width 指的是哪一层。"
       ],
       "example": {
         "lang": "css",
         "code": "#note { color: red; }\n.note { color: blue; }\n.box { width: 200px; padding: 10px; border: 2px solid; }\n/* <p id=\"note\" class=\"note\">Hi</p> */",
-        "explanation": "同层同来源普通声明下文字是红色。box 默认 content-box，边框盒宽 200+20+4=224px；改成 border-box 则边框盒宽200px，内容区宽176px。"
+        "explanation": "两条规则都选中了这个 p。#note 有 1 个 ID，.note 只有 1 个 class，ID 档更高，所以文字是红色。.box 默认 content-box：边框盒宽 = 200 + 左右 padding 20 + 左右 border 4 = 224px；改成 border-box，边框盒就是 200px，内容区缩到 176px。"
       },
       "question": {
         "prompt": "默认 content-box，width:200px、左右 padding 各10px、左右 border 各2px，边框盒多宽？改为 border-box 呢？",
-        "answer": "前者 224px；后者 200px。margin 不包含在这两个边框盒数值中。"
+        "answer": "content-box：200 + 10×2 + 2×2 = 224px。border-box：width 已经包含 padding 和 border，所以就是 200px。两种情况都不含 margin。"
       }
     }
   ],

@@ -1,11 +1,11 @@
 {
   "id": "node",
   "title": "Node.js · 重点串讲",
-  "intro": "把 Node 当成会处理文件和 HTTP 的 JavaScript 运行时。读题时追踪：模块怎样加载、结果什么时候到达、请求经过哪些处理、最终发送什么响应。",
+  "intro": "把 Node 当成“能在服务器上读文件、收发 HTTP 的 JavaScript”。读题时盯住四件事：代码按哪套模块规则加载、异步结果在哪里出现、请求经过了哪些处理函数、最后发出了什么响应。",
   "goals": [
-    "能区分 CJS/ESM、同步/回调/Promise。",
-    "能跟踪 HTTP 与 Express 的一次完整请求。",
-    "能解释 Buffer、streams、包与云部署各自解决的问题。"
+    "能分清 CJS / ESM，以及同步、回调、Promise 三种结果交付方式。",
+    "能跟着一次 HTTP 请求走完原生 http 或 Express 的处理流程。",
+    "能说清 Buffer、流、包、框架和云部署各自解决什么问题。"
   ],
   "sections": [
     {
@@ -18,22 +18,24 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "Node.js 是基于 V8 的 JavaScript 运行时，不是另一门语言，也不是浏览器。它提供文件、网络、进程等服务器能力；不会自动提供 window 或 document。",
-        "非阻塞 I/O 让程序等待文件或网络时继续处理其他工作，完成后再处理结果。它不意味着普通 JS 计算会自动并行；一个很长的同步循环仍会阻塞当前事件循环。",
-        "课件目录提到 Authentication / Angular，但正文主要展开 Node 核心 API、模块、服务器框架与生态。不要把目录的一行扩写成课件没有实际讲授的完整认证系统。"
+        "JavaScript 代码本身只是文本，要有一个程序读懂并执行它，这个程序叫 **JS 引擎**，Chrome 用的引擎叫 V8。引擎只会算数、调函数，不会读文件，也不会画网页。浏览器在引擎外面又提供了 `window`、`document`、`fetch` 等功能，这些由外层环境额外提供的功能叫**宿主 API**。**Node.js** 做的事情是：把 V8 拿出来单独运行，换上另一套宿主 API，比如读写文件、开网络端口、启动进程。这样一套“引擎 + 宿主 API”合起来叫**运行时**。所以 Node 不是新语言，也不是浏览器，在 Node 里没有 `window` 和 `document`。",
+        "服务器的大部分时间花在等待上：等硬盘把文件读出来，等数据库回复，等网络数据到达。这类和外部设备打交道的操作叫 **I/O**（输入 / 输出）。Node 的做法叫**非阻塞 I/O**：发起读文件的请求后不干等，先去处理别的请求；文件读好了，再回来执行你事先交代好的处理函数。负责“谁的结果到了就轮到谁”的调度机制叫**事件循环**。",
+        "要注意，Node 执行你的 JS 代码只用一个**线程**（可以理解为一条“一次只能做一件事”的执行流水线）。非阻塞只针对 I/O 等待：等待交给操作系统，流水线腾出来干别的。但如果你的 JS 自己在做一个要跑 5 秒的计算循环，这条流水线就被占满 5 秒，事件循环轮不到别的回调，所有其他请求都要排队。",
+        "课件目录里提到 Authentication 和 Angular，但正文主要讲的是 Node 的核心 API、模块、HTTP 服务器、框架和常用包。复习按正文来，不要把目录里一行标题扩展成没讲过的完整认证系统。"
       ],
       "takeaways": [
-        "异步 I/O ≠ CPU 密集 JS 自动并行。",
-        "浏览器与 Node 都能执行 JS，但宿主 API 不同。"
+        "Node = V8 引擎 + 文件、网络等宿主 API；没有 window、document。",
+        "非阻塞 I/O：等待的时候去干别的，结果到了再回来处理。",
+        "只有一个线程执行 JS：I/O 等待不阻塞，但长时间的计算会阻塞。"
       ],
       "example": {
         "lang": "js",
         "code": "console.log('A');\nsetTimeout(() => console.log('B'), 0);\nconsole.log('C');",
-        "explanation": "在 Node 中输出 A、C、B。0ms 表示尽早安排回调，不表示打断当前同步代码；真正的 I/O 回调同样需要等待适当的调度时机。"
+        "explanation": "输出 A、C、B。`setTimeout(fn, 0)` 的意思是“至少等 0 毫秒后，把 fn 排进待执行队列”，并不是“立刻执行”。事件循环要等当前这段同步代码（打印 A 和 C）全部跑完，流水线空出来，才去队列里取 fn，所以 B 最后出现。"
       },
       "question": {
         "prompt": "Node 使用非阻塞 I/O，为什么一个 5 秒的同步 while 循环仍让其他请求变慢？",
-        "answer": "循环占住当前执行 JS 的线程，事件循环暂时无法运行其他回调；非阻塞 I/O 不会自动把这段 CPU 计算搬到其他线程。"
+        "answer": "因为执行 JS 的只有一个线程。while 循环在这 5 秒里一直占着它，事件循环没机会去执行其他请求的回调。非阻塞只是说“等 I/O 时不占线程”，不会把你自己的计算搬到别的线程去。"
       },
       "anchor": 4
     },
@@ -48,11 +50,11 @@
       ],
       "kind": "background",
       "paragraphs": [
-        "版本支持周期、框架热度、旧 AWS 编译命令、安装截图和链接属于环境背景。当前安装应选项目支持的版本，而不是照抄课件多年以前的版本号或用 sudo 启动普通学习程序。",
-        "这组页面不增加代码分析规则。复习先放在模块、异步结果、HTTP 报文和路由流程上。"
+        "版本支持周期、框架热度、旧的 AWS 编译命令、安装截图和链接都是环境背景。现在安装应选项目支持的版本，不要照抄课件多年以前的版本号，也不要用 sudo（管理员权限）去运行普通的学习程序。",
+        "这组页面不涉及新的代码规则。复习先放在模块、异步结果、HTTP 请求和路由流程上。"
       ],
       "takeaways": [
-        "不背版本发布时间、热度排名或旧编译步骤。"
+        "版本发布时间、热度排名和旧编译步骤都不用背。"
       ]
     },
     {
@@ -63,22 +65,23 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "CommonJS 常用 `require` / `module.exports`；ESM 常用 `import` / `export`。明确文件模式能避免“代码看着对却运行失败”：`.cjs` 用 CommonJS，`.mjs` 用 ESM；package.json 的 type 也可以指定 .js 的模式。",
-        "课件第 12 页用 require 却命名为 .mjs，会混淆模式。本版把该例改成 .cjs。ESM 的静态结构有利于工具分析依赖与 tree shaking，但不表示 Node 自动删除所有没用的代码。",
-        "ESM 可以动态 import，也支持 top-level await；不要简化成“ESM 的每条 import 都等于后台异步执行”。模块模式与业务函数是否异步是两个问题。"
+        "程序大了要拆成多个文件，一个文件要用另一个文件里的函数，就需要“导出”和“导入”的规则，这套规则叫**模块系统**。Node 有两套。**CommonJS**（CJS）是 Node 早期自己的规则：用 `module.exports = ...` 导出，用 `const x = require(\"./x\")` 导入。**ES Modules**（ESM）是后来写进 JavaScript 语言标准的规则，浏览器也支持：用 `export` 导出，用 `import` 导入。",
+        "Node 要先知道一个文件按哪套规则运行。看扩展名：`.cjs` 按 CommonJS，`.mjs` 按 ESM；普通 `.js` 由同目录 package.json 里的 `\"type\"` 字段决定，写 `\"module\"` 就按 ESM。两套规则下可用的名字不同：ESM 文件里默认没有 `require`。课件第 12 页用 `require` 却把文件命名为 `.mjs`，运行会报错，本版把它改成了 `.cjs`。",
+        "ESM 的 import 必须写在文件顶层、路径是固定字符串，所以工具不运行代码就能看出“谁依赖谁”。打包工具借此删掉从没被导入过的代码，这叫 **tree shaking**（像摇树把枯叶摇掉）；这是打包工具做的，Node 本身不会自动删代码。ESM 还支持 `import()` 在运行中按需加载，以及在文件顶层直接写 `await`（top-level await）。用哪套模块系统，和你的业务函数是不是异步，是两件不相干的事。"
       ],
       "takeaways": [
         "CJS：require / module.exports；ESM：import / export。",
-        "Node ESM 的相对导入通常要写完整扩展名。"
+        ".cjs 按 CJS，.mjs 按 ESM；.js 看 package.json 的 type。",
+        "在 Node 的 ESM 里，导入相对路径通常要写完整扩展名，如 `./math.mjs`。"
       ],
       "example": {
         "lang": "js",
         "code": "// math.mjs\nexport const twice = n => n * 2;\n\n// app.mjs（另一个文件）\nimport { twice } from './math.mjs';\nconsole.log(twice(3)); // 6",
-        "explanation": "把两个片段分别保存到对应文件，再运行 node app.mjs。浏览器也有 ESM，但 node:fs 等 Node 专属 API 不能直接搬到浏览器。"
+        "explanation": "把两段分别存成 math.mjs 和 app.mjs，运行 `node app.mjs`，打印 6。两个文件都是 .mjs，所以都按 ESM 运行，import / export 能对上。浏览器也支持 ESM，但 `node:fs` 这类 Node 专属模块搬到浏览器里就不存在了。"
       },
       "question": {
         "prompt": "一个 run.mjs 中直接写 const fs = require(\"fs\")，为什么可能报 require is not defined？",
-        "answer": "扩展名 .mjs 使它按 ESM 执行，默认没有 CommonJS 的 require。改用 import，或把 CommonJS 示例保存为 .cjs。"
+        "answer": "扩展名 .mjs 让 Node 按 ESM 规则运行这个文件，而 ESM 里默认没有 require 这个函数。改写成 `import fs from \"node:fs\"`，或把文件改名为 .cjs。"
       },
       "links": [
         {
@@ -96,21 +99,23 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "文件 API 的三种常见风格要分清：同步方法直接返回结果但阻塞；回调方法把结果交给 `(err, data)`；Promise 方法供 await 等待。await 暂停的是这个 async 流程，不是让整个 Node 进程停工。",
-        "回调式 readFile 先检查 err 再用 data。没指定编码通常得到 Buffer，指定 utf8 得到字符串。readFile 的返回值不是文件内容，不能在调用后一行直接拿到异步结果。"
+        "`fs`（file system）是 Node 读写文件的模块。同一个“读文件”有三种写法，区别在于**结果在哪里交给你**。同步版 `readFileSync` 直接把内容作为返回值，但读完之前整条线程停住，别的事都做不了。回调版 `readFile(path, callback)` 立刻返回，读完后调用你给的函数，并把结果作为参数 `(err, data)` 传进去：err 有值说明出错，没错时 err 是 null，内容在 data 里。Promise 版来自 `fs/promises`，它返回一个 **Promise**（一个代表“将来会有结果”的对象），配合 `await` 使用。",
+        "`await` 的意思是“这个 async 函数先暂停在这里，等结果到了再往下走”。暂停的只是这一个函数，线程会去处理其他工作，Node 进程并没有停。出错时 Promise 会变成失败状态，`await` 会把它当作异常抛出，所以要用 `try/catch` 接住。",
+        "读出来的是什么类型？文件在硬盘上就是一串字节。不指定编码时，你拿到的是装着原始字节的 Buffer（下一节讲）；指定 `\"utf8\"` 时，Node 会按 UTF-8 规则把字节翻译成字符串。还有一个常见错误：回调版 `readFile` 的返回值不是文件内容，内容只会出现在回调的 data 参数里，调用后的下一行是拿不到的。"
       ],
       "takeaways": [
-        "结果在哪个位置到达，是读异步代码的第一步。",
-        "异常要在回调中检查 err，或在 await 外用 try/catch。"
+        "先找“结果在哪里出现”：返回值、回调参数，还是 await 的结果。",
+        "回调版先检查 err 再用 data；await 版用 try/catch 接错误。",
+        "不指定编码得到 Buffer，指定 utf8 得到字符串。"
       ],
       "example": {
         "lang": "js",
         "code": "// read.mjs；先在同一目录准备 message.txt\nimport { readFile } from 'node:fs/promises';\nconsole.log('开始');\ntry {\n  const text = await readFile('./message.txt', 'utf8');\n  console.log(text.trim());\n} catch (error) {\n  console.log('读取失败：', error.code);\n}\nconsole.log('结束');",
-        "explanation": "message.txt 内容为 hello 时依次输出“开始 / hello / 结束”。文件不存在时输出“开始 / 读取失败： ENOENT / 结束”。await 后面的流程等待此读取完成，但运行时仍能处理其他 I/O。"
+        "explanation": "message.txt 内容是 hello 时，依次输出“开始 / hello / 结束”。文件不存在时，await 抛出错误，进入 catch，输出“开始 / 读取失败： ENOENT / 结束”；ENOENT 是“没有这个文件或目录”的错误代码。`await` 让这段代码按顺序等待读取完成，等待期间 Node 仍能处理别的 I/O。"
       },
       "question": {
         "prompt": "const result = fs.readFile(path, callback) 后立即打印 result，能得到文件内容吗？",
-        "answer": "不能。回调式 readFile 的文件结果在 callback 的 data 参数中到达；result 不是文件内容。"
+        "answer": "不能。回调版 readFile 调用后立刻返回（返回值是 undefined），这时文件还没读完。内容要等读完后，作为 data 参数传进 callback。"
       },
       "links": [
         {
@@ -128,21 +133,23 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "Buffer 是字节序列，适合文件和网络数据。字符串是字符层面的表示，必须指定编码才能在两者之间转换；字符数与字节数不必相同。",
-        "hex 与 base64 是编码，不是加密。转成 base64 不会让敏感数据自动保密；只要按同样编码规则就能还原。"
+        "计算机存储和传输的都是**字节**（byte，8 个二进制位，能表示 0–255 的一个数）。文件、网络数据本质上都是一串字节。**Buffer** 就是 Node 用来装一串原始字节的对象。",
+        "字符串是“字符”层面的东西，比如“中”。要把字符变成字节，就得有一张对照规则，这叫**编码**。UTF-8 是最常用的编码：英文字母占 1 个字节，常见汉字占 3 个字节。所以“字符个数”和“字节个数”不一定相同。JS 字符串的 `.length` 数的是 UTF-16 编码下的单位（code unit）个数，常见汉字占 1 个，部分 emoji 占 2 个；`Buffer.length` 数的是字节数。",
+        "同一串字节可以用不同方式写给人看：**hex**（十六进制）每个字节写成两个 0–f 的字符；**base64** 用 64 个可打印字符表示二进制数据，方便放进只能传文本的地方。它们只是换一种写法，任何人按同样规则都能还原，所以是编码，不是加密，不能用来保密。"
       ],
       "takeaways": [
-        "Buffer.length 数字节；字符串 length 数 UTF-16 code units。",
-        "同一数据可以显示为文本、十六进制或 base64。"
+        "Buffer = 一串原始字节；字符串和字节之间靠编码转换。",
+        "`Buffer.length` 数字节；字符串 `.length` 数 UTF-16 单位，两者可能不同。",
+        "hex、base64 是编码，谁都能还原，不是加密。"
       ],
       "example": {
         "lang": "js",
         "code": "const bytes = Buffer.from('中', 'utf8');\nconsole.log('中'.length);       // 1\nconsole.log(bytes.length);      // 3\nconsole.log(bytes.toString('hex'));    // e4b8ad\nconsole.log(bytes.toString('base64')); // 5Lit\nconsole.log(Buffer.from('5Lit', 'base64').toString('utf8')); // 中",
-        "explanation": "这个汉字在 UTF-8 中需要 3 个字节，在 JS 的 UTF-16 字符串中占 1 个 code unit。不要进一步推成“所有字符的 string.length 都等于 1”，例如部分 emoji 会占两个。"
+        "explanation": "“中”按 UTF-8 编码是 e4、b8、ad 三个字节，所以 Buffer 长度是 3；在 JS 字符串里它只占 1 个 UTF-16 单位，所以 `.length` 是 1。把这三个字节写成 base64 是 5Lit，再按 base64 解回字节、按 UTF-8 翻译成字符，又得到“中”。"
       },
       "question": {
         "prompt": "Buffer.from(\"中\").length 为什么不是 1？",
-        "answer": "默认 UTF-8 编码下“中”占三个字节；Buffer 数字节，不是屏幕上看到的字形数量。"
+        "answer": "Buffer.from 默认按 UTF-8 编码，“中”在 UTF-8 里占 3 个字节，而 Buffer 的 length 数的是字节数，不是字符数。"
       }
     },
     {
@@ -153,21 +160,21 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "断言表达预期，失败就抛出错误；测试把这些预期组织成可重复运行的检查。课件 `1 == 2` 是故意失败的例子，不是 Node 断言 API 损坏。",
-        "Lint 根据源码结构检查风格和可疑写法；测试实际运行代码并验证行为。语法正确、lint 通过，不代表业务结果正确。"
+        "**断言（assert）**就是在代码里写一句“这里应该是这样”，比如 `assert.equal(1 + 2, 3)`；不成立就立刻抛出错误。**测试**是把很多断言组织起来，每次改完代码都能一键重新运行，确认原来能用的功能没有被改坏。课件里 `1 == 2` 是故意写错的例子，用来展示断言失败时的报错长什么样，不是 assert 出了问题。",
+        "**lint**（静态检查）是不运行代码、只读源码来找问题，比如变量声明了没用、少写了分号、用了容易出错的写法。它先把代码解析成一棵语法树（AST，abstract syntax tree），再按规则检查这棵树的结构。因为它不运行代码，所以只能发现“写法”问题，发现不了“算错了”的问题。语法正确、lint 也通过，结果照样可能是错的。"
       ],
       "takeaways": [
-        "assert 与 test 用来验证结果。",
-        "Lint 不能代替运行、边界检查和测试。"
+        "assert / test 通过实际运行来检查结果对不对。",
+        "lint 只读代码不运行，替代不了测试。"
       ],
       "example": {
         "lang": "js",
         "code": "// sum.test.mjs；运行 node --test sum.test.mjs\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\ntest('两个数相加', () => {\n  assert.equal(1 + 2, 3);\n});",
-        "explanation": "本例通过；把预期 3 改成 4 就失败。断言的实际值与预期值要分清。使用 strict 版本避免宽松相等掩盖类型差异。"
+        "explanation": "`assert.equal(实际值, 期望值)`：1 + 2 算出 3，等于期望的 3，测试通过；把期望改成 4 就会失败并报错。`assert/strict` 是严格版，比较时用 `===`，不会把数字 3 和字符串 \"3\" 当成相等。"
       },
       "question": {
         "prompt": "程序把 1+2 写成了 1+3，但语法完全正确。Lint 一定能发现吗？",
-        "answer": "不能保证。它可能符合所有静态规则，需要像 assert.equal(result,3) 这样的行为测试发现结果错误。"
+        "answer": "不能保证。1+3 是完全合法的写法，不违反任何静态规则；只有运行代码并用 `assert.equal(result, 3)` 这样的测试去核对结果，才能发现算错了。"
       }
     },
     {
@@ -177,21 +184,22 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "readFile 通常把整个文件读入内存；stream 可以分块读、处理、写。pipeline 把多个流连起来，并处理错误传播和背压，让下游来不及时上游不要无限堆积数据。",
-        "gzip 是转换流：输入普通字节，输出压缩字节。使用 Promise 版 pipeline 并 await，才能知道整个链条已经完成，而不是刚创建流就宣布写入成功。"
+        "`readFile` 会把整个文件一次读进内存。文件有 4GB，内存就要先腾出 4GB。**流（stream）**的做法是把数据切成一小块一小块：读一块、处理一块、写一块，内存里同时只留几块。流分三种角色：**可读流**负责产出数据（如从文件读），**可写流**负责接收数据（如写进文件），**转换流**一边接收一边输出加工后的数据，比如 gzip 压缩：输入普通字节，输出压缩后的字节。",
+        "**pipeline** 把几个流首尾接起来：可读 → 转换 → 可写。它还处理两件容易出错的事。一是**背压**：如果写入比读取慢，pipeline 会让读取暂停，等写入跟上，避免数据在内存里越堆越多。二是错误传递：链条中任何一环出错，整条链都会停下并报告错误。用 Promise 版的 pipeline 并 `await` 它，才能确认整条链真的跑完了；只是把流创建出来，不代表写入已经完成。"
       ],
       "takeaways": [
-        "readable → transform → writable。",
-        "流降低整文件缓冲需求，但不是零内存。"
+        "可读流 → 转换流 → 可写流，用 pipeline 串起来。",
+        "背压：下游慢，上游就暂停，内存不会无限堆积。",
+        "流减少了一次性占用的内存，但不是完全不用内存。"
       ],
       "example": {
         "lang": "js",
         "code": "// gzip.mjs；先准备 input.txt\nimport { createReadStream, createWriteStream } from 'node:fs';\nimport { pipeline } from 'node:stream/promises';\nimport { createGzip } from 'node:zlib';\ntry {\n  await pipeline(createReadStream('input.txt'),\n    createGzip(), createWriteStream('input.txt.gz'));\n  console.log('压缩完成');\n} catch (error) {\n  console.error('压缩失败：', error.message);\n}",
-        "explanation": "读取、压缩和写入按块衔接。只有 pipeline 成功完成才打印“压缩完成”；input.txt 不存在时进入 catch。"
+        "explanation": "input.txt 一块块被读出，经过 gzip 压缩，再一块块写进 input.txt.gz。只有整条 pipeline 成功结束，await 才往下走，打印“压缩完成”；input.txt 不存在时，读取流报错，整条链停止，进入 catch。"
       },
       "question": {
         "prompt": "为什么处理大文件时可能选 stream 而不是 readFile？",
-        "answer": "stream 可分块处理并通过背压控制速度，避免一次把整个文件读入内存；readFile 则通常先获得完整内容。"
+        "answer": "readFile 要先把整个文件装进内存才能交给你；stream 一块块处理，内存里同时只有几块，再加上背压控制速度，大文件也不会把内存撑爆。"
       }
     },
     {
@@ -202,21 +210,23 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "`createServer((req,res)=>...)` 注册处理请求的函数；listen 开始监听端口。req 提供 method、url、headers 等信息，res 用来设置状态码、响应头和 body。`res.end` 标记响应结束。",
-        "Node 的 HTTP 模块不会自动提供 Express 风格路由，也不会自动把请求 body 解析成 JSON。req 是可读流，res 是可写流；`http.get` 则用于作为客户端发起请求，角色不同。"
+        "Web 服务器做的事很简单：收到一个 HTTP 请求，回一个 HTTP 响应。`createServer((req, res) => {...})` 是把这个函数登记为“每来一个请求就调用一次”的处理函数。**req**（request）是 Node 根据收到的请求做出的对象，里面有 method（GET、POST 等）、url（路径和查询参数）、headers（请求头）。**res**（response）是你用来写回复的对象：`res.writeHead(200, {...})` 设定状态码和响应头，`res.end(内容)` 写入正文并告诉 Node“这次回复写完了，可以发出去了”。",
+        "光创建服务器还不会收到请求。`server.listen(9090)` 才让它开始在 9090 号**端口**上等待连接。端口是一台机器上区分不同服务的编号，浏览器访问 `http://127.0.0.1:9090` 就是连到这台机器的 9090 号端口。",
+        "Node 自带的 http 模块很底层：它不帮你按路径分发请求（那叫**路由**，要自己写 if 判断），也不帮你把请求正文解析成 JSON。req 其实是一个可读流（正文要一块块读），res 是一个可写流。另外，`http.get` 是反过来的角色：让 Node 当客户端，去请求别人的服务器。"
       ],
       "takeaways": [
-        "先看方法与路径，再构造状态、头、body。",
-        "客户端 HTTP 方法和服务器处理函数不能混为一谈。"
+        "createServer 登记处理函数，listen 才开始在端口上接收请求。",
+        "从 req 读方法、路径、请求头；用 res 写状态码、响应头和正文，end 结束。",
+        "Node 原生 http 不自带路由和 JSON 解析。"
       ],
       "example": {
         "lang": "js",
         "code": "// server.mjs；运行 node server.mjs\nimport { createServer } from 'node:http';\ncreateServer((req, res) => {\n  const path = new URL(req.url, 'http://localhost').pathname;\n  if (req.method === 'GET' && path === '/hello') {\n    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });\n    res.end(JSON.stringify({ message: 'Hello' }));\n  } else {\n    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });\n    res.end('Not found');\n  }\n}).listen(9090, '127.0.0.1');",
-        "explanation": "GET http://127.0.0.1:9090/hello 返回 200 与 {\"message\":\"Hello\"}；GET /missing 返回 404。这里为简化演示，所有其他请求也返回 404。loopback 地址只允许本机访问。"
+        "explanation": "访问 GET http://127.0.0.1:9090/hello：方法和路径都对上，返回状态码 200、类型为 JSON 的正文 {\"message\":\"Hello\"}。访问 /missing 或用其他方法：走 else，返回 404 和 Not found。`new URL(...).pathname` 用来去掉 ? 后面的查询参数，只留路径。127.0.0.1 是**回环地址**，表示“本机自己”，只有本机能连上。"
       },
       "question": {
         "prompt": "createServer 已创建但没有调用 listen，浏览器能连到指定端口吗？",
-        "answer": "不能仅靠创建对象开始接收连接；listen 才让服务器监听地址与端口。"
+        "answer": "不能。createServer 只是造好了服务器对象、登记了处理函数；调用 listen 之后，它才开始占用端口、接收连接。"
       },
       "anchor": 16
     },
@@ -232,24 +242,25 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "npm 等工具管理依赖与 scripts。package.json 描述依赖范围和命令，lockfile 记录具体解析结果。Node 内置的 fs/http 不需要 npm install；Express 等第三方包需要安装。",
-        "框架在 HTTP 上补上路由、中间件、解析、验证等能力。Fastify 强调插件、schema 和 hooks；Hono 用 Context 组织请求响应，`await next()` 前后可包裹后续处理；Elysia 常把类型和验证 schema 放在路由定义附近。",
-        "课件对框架的速度、流行程度或异步支持有简化。Express 5 能将返回 Promise 的路由错误交给错误处理；不能背成“Express 不支持 async/await”。选择题重点是概念分工，而不是某个框架永远最快。"
+        "别人写好、发布出来供你复用的代码叫**包**（package）。**npm** 是 Node 的包管理工具：`npm install express` 从网上下载 express 包放进项目的 node_modules 文件夹。项目根目录的 **package.json** 记录项目依赖哪些包、允许的版本范围，以及 `npm run 名字` 能执行的命令（scripts）。**lockfile**（package-lock.json）记录这次实际装上的每个包的精确版本，别人照着它安装，能得到完全相同的依赖。`fs`、`http` 是 Node 自带的，不需要安装。",
+        "用原生 http 写服务器，每个项目都要重复写路由判断、正文解析、输入检查。**框架**把这些重复工作做好，你只写业务部分。几个常用的概念：**路由**是“方法 + 路径 → 哪个函数来处理”的对照表；**中间件**（middleware）是插在请求处理流程中间的函数，每个请求都会依次经过它们，适合做记日志、检查登录这类通用工作；**schema** 是对数据格式的描述，比如“name 必须是字符串、至少 1 个字符”，框架按它自动检查输入。",
+        "课件对几个框架的对比：Fastify 用插件、schema 和 hooks（在请求流程特定时刻自动调用的函数）组织代码；Hono 把请求和响应包在一个 Context 对象 `c` 里，中间件里 `await next()` 表示“先去执行后面的处理，完了再回到这里”；Elysia 把类型和 schema 直接写在路由定义旁边。课件里有些说法已经过时：Express 5 能自动接住 async 路由里抛出的错误，不能说 Express 不支持 async/await。考的是这些概念的分工，不是哪个框架最快。"
       ],
       "takeaways": [
-        "框架包装重复工作，不改变 HTTP 请求响应本质。",
-        "schema 验证必须在使用不可信输入前执行。"
+        "npm 下载包；package.json 记录依赖范围和脚本，lockfile 记录精确版本。",
+        "框架只是替你做重复工作，HTTP 请求和响应的本质不变。",
+        "不可信的输入要先按 schema 检查，再交给业务代码使用。"
       ],
       "table": {
         "headers": [
-          "工具/概念",
+          "工具 / 概念",
           "作用",
           "例子"
         ],
         "rows": [
           [
             "npm",
-            "管理依赖与脚本",
+            "下载依赖、运行脚本",
             "npm install express"
           ],
           [
@@ -258,30 +269,30 @@
             "GET /users/:id"
           ],
           [
-            "解析",
-            "字节转换成数据对象",
-            "JSON body → req.body"
+            "解析（parse）",
+            "把收到的字节变成 JS 数据",
+            "JSON 正文 → req.body"
           ],
           [
-            "验证",
-            "检查数据满足约束",
+            "验证（validate）",
+            "检查数据是否符合要求",
             "name 必须是非空字符串"
           ],
           [
             "中间件 / hook",
-            "在请求流程中插入处理",
-            "记录日志、认证、统一错误处理"
+            "在请求流程中插入通用处理",
+            "记日志、检查登录、统一处理错误"
           ]
         ]
       },
       "example": {
         "lang": "js",
         "code": "// Hono 中间件片段（需已创建 app）\napp.use('*', async (c, next) => {\n  console.log('before');\n  await next();\n  console.log('after');\n});\napp.get('/hello', c => {\n  console.log('handler');\n  return c.text('Hello');\n});",
-        "explanation": "正常 GET /hello 的日志顺序是 before → handler → after。await next() 把后续处理包在中间；这与只从上到下读静态代码不同。片段需要 Hono 项目和对应运行适配器，不能当成无依赖 Node 文件直接执行。"
+        "explanation": "`app.use(\"*\", ...)` 让每个请求都先经过这个中间件。GET /hello 时：中间件先打印 before；`await next()` 把控制权交给后面的路由处理函数，打印 handler；处理函数结束后回到中间件，打印 after。所以顺序是 before → handler → after，中间件像一层外壳包住了后面的处理。这段需要在 Hono 项目里运行。"
       },
       "question": {
         "prompt": "JSON parser 与 schema validator 是同一件事吗？",
-        "answer": "不是。parser 把合法 JSON 文本变成 JS 值；validator 再检查该值是否符合字段、类型、长度等业务要求。"
+        "answer": "不是。parser 只负责把 JSON 文本翻译成 JS 对象，只要格式合法就成功；validator 再检查这个对象是否符合业务要求，比如有没有 name 字段、是不是字符串、长度够不够。"
       },
       "links": [
         {
@@ -298,22 +309,23 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "中间件按注册顺序运行。`next()` 让处理继续；发送响应后通常 return，防止继续执行到另一次发送。`express.json()` 必须放在读取 JSON body 的路由前。",
-        "路径参数、查询参数、请求体来自不同位置：`/users/7?sort=name` 中 id 来自 params、sort 来自 query；POST 的 JSON 字段来自 body。参数最初通常是字符串或解析结果，还需要验证。",
-        "课件的静态文件中间件可能直接结束请求；放在它后面的日志中间件不一定会执行。请求流程要看“谁调用 next、谁结束响应”，不能假设所有 app.use 都会跑完。"
+        "Express 把每个请求依次交给你注册的函数，按 `app.use` / `app.get` 写的先后顺序。每个中间件拿到三个参数 `(req, res, next)`：调用 `next()` 表示“我处理完了，交给下一个”；调用 `res.json(...)` 之类发送响应，表示“这次请求到此为止”。发完响应后通常写 `return`，免得代码继续往下跑，又尝试发第二次响应而报错。",
+        "请求里的数据来自三个不同位置，Express 把它们放进三个不同的地方。拿 `GET /users/7?sort=name` 来说：路由写成 `/users/:id`，冒号表示这一段是变量，7 会放进 **`req.params.id`**；问号后面的 `sort=name` 是查询参数，放进 **`req.query.sort`**；POST 请求正文里的 JSON 数据放进 **`req.body`**。正文原本只是一串字节，必须先经过 `express.json()` 这个中间件解析，req.body 才有内容，所以它要注册在读取 body 的路由前面。params 和 query 里的值都是字符串（7 是 \"7\"），使用前还要检查。",
+        "不是每个 `app.use` 都一定会被执行。课件的静态文件中间件找到文件后会直接发出响应、不调用 next，排在它后面的日志中间件就轮不到了。看 Express 代码时，要盯着“谁调用了 next，谁结束了响应”。"
       ],
       "takeaways": [
-        "先解析，再验证，再处理业务，再响应。",
-        "params、query、body 三者不能互换。"
+        "顺序：解析正文 → 检查输入 → 业务处理 → 发出响应。",
+        "`/users/:id` 的 id 在 params，? 后面的在 query，JSON 正文在 body。",
+        "中间件不调用 next 又发了响应，后面的就不会执行。"
       ],
       "example": {
         "lang": "js",
         "code": "// app.mjs；先 npm install express，再 node app.mjs\nimport express from 'express';\nconst app = express();\napp.use(express.json());\napp.use((req, res, next) => {\n  console.log(req.method, req.path);\n  next();\n});\napp.get('/users/:id', (req, res) => {\n  res.json({ id: req.params.id, sort: req.query.sort ?? 'name' });\n});\napp.post('/users', (req, res) => {\n  if (typeof req.body?.name !== 'string' || !req.body.name.trim()) {\n    return res.status(400).json({ error: 'name is required' });\n  }\n  res.status(201).json({ name: req.body.name.trim() });\n});\napp.listen(3000, '127.0.0.1');",
-        "explanation": "GET /users/7?sort=date → 200，{\"id\":\"7\",\"sort\":\"date\"}。POST /users，Content-Type:application/json，body {\"name\":\" Ada \"} → 201，{\"name\":\"Ada\"}。空对象或缺少正确解析出的 name → 400。本例只演示校验与响应，并未把用户保存到数据库。"
+        "explanation": "GET /users/7?sort=date：依次经过 JSON 解析和日志中间件，进入第一个路由，返回 200 和 {\"id\":\"7\",\"sort\":\"date\"}，id 是字符串 \"7\"。POST /users，请求头 Content-Type 为 application/json，正文 {\"name\":\" Ada \"}：name 是非空字符串，返回 201（“已创建”）和去掉首尾空格的 {\"name\":\"Ada\"}。正文是空对象或 name 不是字符串时，返回 400（“请求有误”）。这个例子只演示检查和响应，没有真的存进数据库。"
       },
       "question": {
         "prompt": "为什么把 express.json() 放在 POST 路由后面可能导致 req.body 不可用？",
-        "answer": "前面的路由执行时还没经过解析；如果已经结束响应，后面的 parser 也不会补救。应先注册 parser，再读取 body 并验证。"
+        "answer": "Express 按注册顺序执行。POST 路由先执行时，正文还没被 express.json() 解析，req.body 是空的；而路由已经发出响应、请求结束了，排在后面的解析器根本不会再被调用。"
       }
     },
     {
@@ -327,22 +339,22 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "CORS 是服务器用响应头告诉浏览器哪些来源可读取响应，不是身份认证；express.json 提供内置 JSON body 解析。Socket.IO 用于事件通信；MongoDB driver 访问数据库，Mongoose 提供对象建模；Passport 提供认证策略组织能力。",
-        "fetch / axios 是 HTTP 客户端。fetch 收到 404 仍通常得到正常 Response，需要检查 response.ok；网络层失败才会走拒绝。库名称只是工具，先判断是解析、通信、存储还是认证问题。",
-        "xml2js 把 XML 解析为 JS 数据；回调先检查 error，再使用 result。转换数据格式不会自动验证业务规则，也不会自动存数据库。"
+        "课件列了很多包，按“它解决哪类问题”来记就不会乱。**CORS**：浏览器默认不让 A 网站的脚本读取 B 网站的响应；B 的服务器可以在响应头里写“允许 A 读取”，这套机制叫 CORS（跨源资源共享），cors 包帮你加这些响应头。它只管浏览器能不能读，不检查用户是谁，所以不是认证。`express.json` 负责把 JSON 正文解析成对象。**Socket.IO** 让服务器和浏览器保持一条长期连接，双方随时可以互发消息，适合聊天、实时通知。MongoDB driver 负责连接 MongoDB 数据库；Mongoose 在它上面加了一层，用 schema 描述数据结构，把数据库里的记录当成 JS 对象来操作。**Passport** 帮你组织各种登录方式（账号密码、Google 登录等）。",
+        "fetch 和 axios 是让程序去请求别的服务器的 **HTTP 客户端**。fetch 有个容易错的地方：服务器回了 404 或 500，fetch 仍然算“成功拿到了响应”，Promise 正常完成，只是 `response.ok` 是 false；只有网络断了、域名找不到这类根本没收到响应的情况，Promise 才会失败、进入 catch。",
+        "xml2js 把 XML 文本转成 JS 对象，用法是回调风格：先检查 err，再用 result。转换格式只是换个形式表示数据，不会检查业务规则，也不会存进数据库。"
       ],
       "takeaways": [
-        "CORS、认证、解析、数据库是不同层的问题。",
-        "HTTP 错误状态不等于网络调用一定抛异常。"
+        "CORS 管浏览器能不能读响应，认证管用户是谁，解析管格式转换，数据库管存储，各是一层。",
+        "fetch 收到 404 不会进 catch，要自己检查 `response.ok`。"
       ],
       "example": {
         "lang": "js",
         "code": "// xml.cjs；先 npm install xml2js\nconst { parseString } = require('xml2js');\nparseString('<root>Hello xml2js!</root>', (err, result) => {\n  if (err) return console.error(err.message);\n  console.log(result.root); // Hello xml2js!\n});",
-        "explanation": "这个简单根节点解析后 root 对应字符串。更复杂的 XML，尤其重复元素，会有不同对象/数组结构；不要把一个简单例子推成所有 XML 都得到同样形状。"
+        "explanation": "XML 解析成功，err 为 null，result 是 `{root: \"Hello xml2js!\"}`，所以打印 Hello xml2js!。文件用 .cjs 是因为这里用了 require。更复杂的 XML，比如同名标签出现多次，会被转成数组，不要以为所有 XML 都转成这种简单形状。"
       },
       "question": {
         "prompt": "fetch 得到 HTTP 404，是否一定进入 catch？",
-        "answer": "不一定。通常会 resolve 一个 status=404、ok=false 的 Response；代码需要检查 ok 或 status。网络失败等才会 reject。"
+        "answer": "不会。服务器回了 404，说明网络通信是成功的，fetch 会正常返回一个 status 为 404、ok 为 false 的响应对象，需要代码自己检查 ok 或 status。只有网络失败、根本没收到响应时才进 catch。"
       },
       "anchor": 29
     },
@@ -354,32 +366,32 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "云 SDK 让 Node 程序调用云服务；部署平台负责运行你的程序。能在本地调用 AWS SDK，不等于应用已经部署在 AWS。",
-        "把本地 HTTP 程序放到托管容器时，常见要求是监听平台给出的 PORT，并绑定 0.0.0.0 接收容器外部流量。只监听 127.0.0.1 可能导致平台健康检查无法连接。具体平台配置按部署文档确认。"
+        "**SDK**（软件开发工具包）是云服务商提供的一组函数，让你的程序能调用他们的服务，比如往 AWS 的存储里上传文件。在自己电脑上调用 AWS SDK，只说明你的程序在使用 AWS 的服务，并不等于程序已经部署到 AWS 上运行。部署是另一件事：把整个程序交给云平台，由它的机器来运行。",
+        "程序放到云平台的**容器**（一个隔离的小运行环境）里时，有两个常见要求。一是端口：平台会通过环境变量 `PORT` 告诉你该监听哪个端口，程序要读它，不能写死。二是监听地址：127.0.0.1 是回环地址，只接受“容器自己连自己”；平台的流量是从容器外面进来的，所以要监听 `0.0.0.0`，意思是“接受从任何网络接口进来的连接”。只监听 127.0.0.1，平台的健康检查连不上，就会判定部署失败。具体配置以平台文档为准。"
       ],
       "takeaways": [
-        "调用云 API 与托管应用是两件事。",
-        "端口、监听地址、环境变量共同影响可访问性。"
+        "调用云服务的 API 和把程序部署到云上是两件事。",
+        "部署时读取环境变量 PORT，监听 0.0.0.0。"
       ],
       "example": {
         "lang": "js",
         "code": "// 部署时替换本地 Express 示例最后一行\nconst port = Number(process.env.PORT || 8080);\napp.listen(port, '0.0.0.0');",
-        "explanation": "本地没有 PORT 时用 8080；平台传入 PORT 时使用平台端口。此片段需放在已经创建 app 的 Express 程序内，不是独立完整服务器。"
+        "explanation": "`process.env` 里是运行环境传进来的环境变量。本地没有 PORT 时，`||` 取后面的 8080；平台传入 PORT 时就用平台给的端口。`0.0.0.0` 让容器外进来的请求也能连上。这段要放在已经创建了 app 的 Express 程序里。"
       },
       "question": {
         "prompt": "程序在容器内只绑定 127.0.0.1，为什么外部入口可能连不上？",
-        "answer": "它只接收容器自身 loopback 的连接；平台入口通常需要程序在可对外接收连接的接口如 0.0.0.0 上监听。"
+        "answer": "127.0.0.1 只接受容器内部自己发起的连接。平台的请求是从容器外部进来的，程序必须监听 0.0.0.0 这类对外开放的地址才能收到。"
       }
     }
   ],
   "connections": [
-    "JS 基础提供函数、对象、回调；HTTP 课件提供状态码和报文结构。",
-    "React 在客户端呈现 JSON 数据，Node 在服务器验证输入、访问服务并返回响应。"
+    "JS 基础讲了函数、对象和回调；HTTP 一讲讲了状态码和请求、响应的格式。",
+    "React 在浏览器里显示 JSON 数据，Node 在服务器上检查输入、访问数据库、返回响应。"
   ],
   "examChecklist": [
-    "追踪异步结果与错误处理的位置。",
-    "解释同一文件为何在 .cjs 与 .mjs 下可能不同。",
-    "按方法、路径、query、body 推导响应。",
-    "区分 CORS、认证、解析、验证与数据库。"
+    "找到异步结果和错误分别在哪里出现。",
+    "解释同一段代码为什么在 .cjs 和 .mjs 下结果可能不同。",
+    "给定方法、路径、query、body，推出 Express 的响应。",
+    "分清 CORS、认证、解析、验证和数据库各管什么。"
   ]
 }

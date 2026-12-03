@@ -24,21 +24,21 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "表单提交主要使用有 name、未 disabled 且满足提交条件的控件。未选中的 checkbox/radio 不提交；readonly 与 disabled 不同，readonly 的可提交字段通常仍会提交。id 不是提交字段名。",
-        "GET 通常把编码后字段放 URL query；POST 通常放请求体，Content-Type 说明编码格式。POST 本身不等于加密，传输保护依赖 HTTPS。CGI 是 Web 服务器与外部程序的接口：读取请求输入，输出响应头、空行和内容。"
+        "表单提交时，只有满足条件的控件才会被发送：要有 `name` 属性（它就是提交时的字段名，`id` 不是），不能是 `disabled`。没勾选的 checkbox、没选中的 radio 不提交。`readonly` 只是不让用户编辑，值仍会提交；`disabled` 则完全不提交。",
+        "`method=\"get\"` 把编码后的字段拼在网址的 query 里（`?q=...`）；`method=\"post\"` 把字段放在请求正文里，用 Content-Type 说明编码格式。POST 不等于加密，数据安全靠 HTTPS。**CGI** 是 Web 服务器和外部程序之间的一套约定：服务器把请求信息交给程序，程序输出响应头、一个空行，再输出正文。"
       ],
       "takeaways": [
-        "字段是否出现与字段值是否为空要分开判断。",
-        "方法、输入位置、编码格式分别判断。"
+        "“字段有没有被提交”和“字段的值是不是空的”要分开判断。",
+        "请求方法、数据放在哪里、用什么编码，要分别判断。"
       ],
       "example": {
         "lang": "html",
         "code": "<form method=\"get\" action=\"/search\">\n  <input name=\"q\" value=\"web tech\" readonly>\n  <input name=\"debug\" value=\"1\" disabled>\n  <input type=\"checkbox\" name=\"new\" value=\"yes\">\n  <button>搜索</button>\n</form>",
-        "explanation": "不勾复选框时，典型请求目标为 /search?q=web+tech。q 提交；debug 因 disabled 不提交；new 因未选中不提交。"
+        "explanation": "不勾复选框时，请求网址是 /search?q=web+tech（空格编码成 +）。q 是 readonly，照样提交；debug 是 disabled，不提交；new 没勾选，不提交。"
       },
       "question": {
         "prompt": "例子中 readonly、disabled 和未勾选 checkbox 哪些值会提交？",
-        "answer": "q 会提交；debug 和 new 不提交。readonly 只限制编辑，disabled 排除提交，未选中的 checkbox 不产生该字段。"
+        "answer": "只有 q 会提交。readonly 只限制用户编辑，不影响提交；disabled 的 debug 被排除；没勾选的 checkbox 根本不产生 new 这个字段。"
       }
     }
   ],

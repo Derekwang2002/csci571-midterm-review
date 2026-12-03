@@ -24,21 +24,21 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "DOM 把文档表示成树，元素节点与文本节点都在其中。children 只看元素，childNodes 还包含文本/注释；源码中的空白可能成为文本节点。",
-        "querySelectorAll 返回静态 NodeList；getElementsByTagName 等常见集合是 live，会随文档变化。appendChild 已有节点会移动它；cloneNode 才创建副本。textContent 写文本，innerHTML 会解析标记并替换内容。"
+        "**DOM** 把页面表示成一棵树，树上每个东西叫**节点**：标签是元素节点，文字是文本节点。`children` 只包含子元素；`childNodes` 还包含文本和注释节点。源码里标签之间的换行和空格，也会变成文本节点。",
+        "`querySelectorAll` 返回的列表是**静态**的，是调用那一刻的快照；`getElementsByTagName` 返回的集合是**动态**（live）的，页面变了它也跟着变。`appendChild` 一个已经在页面上的节点，是把它**移动**过去，不是复制；要复制得用 `cloneNode`。`textContent` 按纯文字写入；`innerHTML` 会把字符串当 HTML 解析，替换掉原有内容。"
       ],
       "takeaways": [
-        "数节点前先确定是否算空白文本。",
-        "遍历 live 集合并删除成员可能跳过元素。"
+        "数节点前，先确定要不要算空白文本节点。",
+        "一边遍历 live 集合一边删除其中的元素，可能会漏掉元素。"
       ],
       "example": {
         "lang": "html",
         "code": "<ul id=\"a\"><li id=\"item\">One</li></ul>\n<ul id=\"b\"></ul>\n<script>\n  const item = document.getElementById('item');\n  document.getElementById('b').appendChild(item);\n  console.log(document.querySelectorAll('#a li').length); // 0\n</script>",
-        "explanation": "One 被从 a 移到 b，没有复制出第二个 li。若需要复制，可 appendChild(item.cloneNode(true))，同时避免重复 id。"
+        "explanation": "item 已经在 a 里，appendChild 把它从 a 移到了 b，并没有复制出第二个 li，所以 a 里剩 0 个。要复制，写 `appendChild(item.cloneNode(true))`，同时注意副本的 id 会重复。"
       },
       "question": {
         "prompt": "把已有 li appendChild 到另一个 ul 后，原 ul 中还会留一份吗？",
-        "answer": "不会，已有节点被移动；只有显式克隆才会得到另一个节点。"
+        "answer": "不会。一个节点在树上只能有一个位置，appendChild 已有节点就是把它移过去；只有用 cloneNode 显式复制，才会多出一个节点。"
       }
     }
   ],

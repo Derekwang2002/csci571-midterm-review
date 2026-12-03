@@ -1,15 +1,15 @@
 {
   "id": "react",
   "title": "React · 重点串讲",
-  "intro": "先理解数据如何变成界面，再读 JSX、props/state 和更新过程。保留课件的类组件代码阅读能力，同时补上函数组件与 Hooks，纠正旧版本表述。",
+  "intro": "整讲只有一条主线：界面由数据决定。你写一个函数，说明“数据是这样时，屏幕该长什么样”；数据变了，React 再调用一次这个函数，把前后两次结果的差别改到页面上。JSX、props、state、Effect 都是这条主线上的零件。课件的类组件写法要能读懂，同时补上现在通用的函数组件与 Hooks。",
   "goals": [
-    "能读出 JSX 的结果和 props 的流向。",
-    "能推导 state 更新后的界面与当前日志。",
-    "能解释清理函数、React Bootstrap 与 Native 的分工。"
+    "看到 JSX 能说出它显示什么，以及每个值是从哪个组件传来的。",
+    "给一段更新 state 的代码，能推出点击后的界面和当次 console.log 打印的值。",
+    "能说明 Effect 为什么要返回清理函数，以及 React Bootstrap、React Native 各自替换了什么。"
   ],
   "sections": [
     {
-      "title": "React：用状态描述界面",
+      "title": "React：用数据描述界面",
       "pages": [
         1,
         2,
@@ -19,17 +19,19 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "React 的核心工作是把组件的输入映射为 UI。你写“当前数据应显示什么”，React 在重新渲染后把必要变化提交给页面；不用在每次点击后手动寻找和修改每个 DOM 节点。",
-        "单向数据流指数据通常从父组件传给子组件。Virtual DOM 是描述 UI 的内存表示，协调过程比较前后结果；它不保证任何场景都比手写 DOM 更快。",
-        "React 核心聚焦 UI，完整应用还会组合路由、数据请求和后端。课件“不能构建完整应用”应理解为核心库不包办所有功能；SSR 也是可支持的方案，不是所有 React 页面自动在服务器渲染。"
+        "先看没有 React 时怎么改页面。浏览器读入 HTML 后，会把每个标签变成一个 JS 对象，按嵌套关系连成一棵树，这棵树叫 **DOM**（Document Object Model）。改树上的对象，屏幕就跟着变。传统写法是：用户点了按钮，你用 `document.querySelector` 找到显示数字的那个节点，再改它的文字。页面小时没问题；交互一多，同一份数据常常显示在好几个地方，漏改一处，界面就和数据对不上。",
+        "React 换了一种分工。你写一个函数，输入是数据，输出是“数据这样时，屏幕应该长什么样”的描述。这个函数就是**组件**；React 调用它一次，叫做一次**渲染（render）**。数据变了，React 再调用一次，拿到新描述，和上一次的描述逐项比较，找出差别，只把差别改到真实 DOM 上。这个比较过程叫**协调（reconciliation）**。你不再负责“找节点、改节点”，只负责写清楚“数据 → 画面”的规则。",
+        "课件第 6 页列的特性都从这条思路来。**单向数据流**：数据只从父组件传给子组件，子组件想改数据，要请父组件改，所以数据出错时只有一个源头可查。**Virtual DOM**：上面说的“描述”是放在内存里的普通 JS 对象，比较它们比反复读写真实 DOM 省事；它的好处是“比较之后少改”，并不保证在任何场景都比手写 DOM 更快。**SSR（服务器端渲染）**：在服务器上先运行组件，把生成好的 HTML 发给浏览器，用户和搜索引擎能更早看到内容；这要专门配置，普通 React 页面是在浏览器里渲染的。",
+        "React 本身只管“数据 → 画面”这一件事。网址和页面怎么对应（路由）、怎么向服务器要数据、后端怎么存数据，都要另外的库或服务来做。课件说 React 不能单独构建完整应用，指的就是这一点。"
       ],
       "takeaways": [
-        "state / props → render → 更新界面。",
-        "React 是 UI 库；浏览器、服务器与 Native 的运行环境要区分。"
+        "主线：数据（props / state）→ React 调用组件，得到画面描述 → 和上次的描述比较 → 只改有变化的 DOM。",
+        "重新渲染 = 再调用一次组件函数，不是把整页删掉重建。",
+        "React 只负责界面；同一套写法可以画到浏览器（React DOM），也可以画到手机原生界面（React Native）。"
       ],
       "question": {
-        "prompt": "计数器改变后，React 要把整个网页全部重建吗？",
-        "answer": "不需要。组件会产生新的 UI 描述，React 协调并把必要变化提交到宿主界面；重新 render 不等于把所有真实 DOM 节点删除重建。"
+        "prompt": "计数器从 0 变成 1，React 要把整个网页全部重建吗？",
+        "answer": "不需要。React 再调用一次组件，得到新的画面描述，和上一次比较后发现只有数字那段文字不同，于是只改这一个文字节点，其他 DOM 节点原样保留。"
       }
     },
     {
@@ -40,11 +42,11 @@
       ],
       "kind": "history",
       "paragraphs": [
-        "本组解释 React 的起源与使用它的公司。按教授说明不需要记发展时间、发明者或公司名单。",
-        "可以保留动机：页面交互变多后，用组件和数据流组织代码有助于管理复杂 UI。"
+        "这组页介绍 React 的来历和使用它的公司。按教授说明，发展时间、发明者和公司名单都不用记。",
+        "值得留下的只有动机：网页交互越来越多以后，手动让“数据”和“DOM”保持一致越来越容易出错，React 就是为这个问题设计的。"
       ],
       "takeaways": [
-        "理解问题背景即可，不背历史。"
+        "理解它要解决的问题即可，不背历史。"
       ]
     },
     {
@@ -55,21 +57,23 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "JSX 看起来像 HTML，但它是 JavaScript 的语法扩展，需要工具转换。`className` 对应 CSS 类；花括号中放表达式，例如变量、计算结果或函数调用。组件名首字母大写，用来区别内置标签。",
-        "课件把 JSX 转成 `React.createElement` 来解释原理；现代 JSX transform 也可能使用 jsx/jsxs。要掌握“创建元素描述”这层含义，不要认为所有编译结果必须长得一样。"
+        "**JSX** 是写在 JavaScript 文件里、长得像 HTML 的语法。浏览器的 JS 引擎并不认识它，所以项目运行前要先经过编译工具（例如 Babel、esbuild），把每个 JSX 标签翻译成一次普通的函数调用。课件第 9 页就是这个翻译：`<MyButton color=\"blue\">Click Me</MyButton>` 变成 `React.createElement(MyButton, {color: \"blue\"}, \"Click Me\")`，三个参数依次是：用哪个组件或标签、属性对象、标签里面的内容。",
+        "这次调用不会马上在页面上画东西，它只返回一个普通的 JS 对象，大致是 `{type: MyButton, props: {color: \"blue\", children: \"Click Me\"}}`。这个对象叫 **React 元素**，就是上一节说的“画面描述”。所以 JSX 既不是字符串，也不是交给浏览器解析的 HTML。新版编译工具会把 JSX 翻译成 `jsx()` / `jsxs()` 调用，函数名不同，产出的仍是这种描述对象。",
+        "既然 JSX 最后变成函数调用，它的几条规则就好理解了。属性写 `className` 而不是 `class`，因为 `class` 是 JS 的关键字（用来定义类）。花括号 `{}` 的意思是“这里切回 JS，算出一个值放进来”，所以只能放**表达式**，也就是会得到一个值的代码，如 `count + 1`、`a ? b : c`、`format(user)`；`if`、`for` 这类**语句**本身没有值，放不进函数参数里。标签首字母大写（`<MyButton>`）表示使用你自己写的组件，小写（`<div>`）表示浏览器内置标签。"
       ],
       "takeaways": [
-        "JSX 不是字符串，也不是浏览器原生 HTML 解析。",
-        "条件表达式可用三元运算；不能直接把 if 语句塞进 JSX 花括号。"
+        "JSX → 编译成 createElement / jsx 调用 → 返回描述画面的对象（React 元素）。",
+        "`{}` 里只能放有值的表达式；要分支就用三元运算 `a ? b : c`。",
+        "`title=\"count\"` 传的是字面字符串；`title={count}` 传的是变量 count 的值。"
       ],
       "example": {
         "lang": "jsx",
         "code": "function Greeting({ name, unread }) {\n  return (\n    <p className=\"greeting\">\n      Hi {name}，{unread > 0 ? `${unread} 条未读` : '没有新消息'}\n    </p>\n  );\n}\n// <Greeting name=\"Derek\" unread={2} />",
-        "explanation": "渲染出的文字是“Hi Derek，2 条未读”。unread={2} 传数字；unread=\"2\" 传字符串。JSX 花括号切换回 JS 表达式。"
+        "explanation": "显示“Hi Derek，2 条未读”。`unread={2}` 用花括号，传进去的是数字 2，`unread > 0` 成立；若写 `unread=\"2\"`，传的是字符串 \"2\"。三元运算会算出一个值，是表达式，所以能放进 `{}`；换成 if 语句就会编译报错。"
       },
       "question": {
         "prompt": "title=\"count\" 与 title={count} 有什么不同？",
-        "answer": "前者传入固定字符串 count；后者计算变量 count 的当前值作为属性。"
+        "answer": "`title=\"count\"` 的值就是由 c、o、u、n、t 组成的字符串；`title={count}` 先切回 JS，读出变量 count 此刻的值，再把这个值作为属性。"
       }
     },
     {
@@ -83,12 +87,15 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "组件是可以重复使用的 UI 单元；同一个 Welcome 组件接收不同 name，就显示不同名字。props 是父组件给的输入，子组件不应直接改它；需要修改时，通过回调请拥有数据的父组件更新 state。",
-        "函数组件现在可以通过 Hooks 使用 state。课件“函数组件无状态、类组件有状态”是旧分类，不能作为现代 React 的规则。共享状态应放在共同父组件，让多个子组件得到同一份数据。"
+        "**组件**就是一个返回 JSX 的 JS 函数（老写法是一个带 `render()` 方法的类）。把页面拆成组件，和把长程序拆成函数是一个道理：导航栏、搜索框、按钮各写一次，到处复用。课件第 10 页把页面圈成 SearchComponent、ButtonComponent 等方块，就是在找这些边界。",
+        "**props**（properties 的缩写）就是组件函数收到的参数。父组件写 `<Welcome name=\"Sara\" />`，React 就调用 `Welcome({name: \"Sara\"})`。同一个 Welcome 收到不同的 name，就显示不同的名字，代码不用复制。写 `<Welcome>` 的那个组件叫**父组件**，Welcome 是它的**子组件**。",
+        "子组件为什么不能改 props？props 里的数据属于父组件，子组件只是拿来显示。就算子组件改了自己手里那份，父组件也不知道，不会重新渲染，两边的数据就对不上了。正确做法是：父组件再通过 props 传一个函数下去，这种“交给别人、等事情发生时再调用”的函数叫**回调函数**。子组件被点击时调用它，真正的修改在父组件里完成。这样每份数据只有一个主人，也只有主人能改。",
+        "**state** 是组件自己保存、会随用户操作变化的数据，下一节细讲。同一个值，在拥有它的组件里叫 state，传给孩子之后，在孩子眼里就是 props。两个兄弟组件要显示同一份数据时，把 state 放到它们共同的父组件里，再分别传下去，这叫**状态提升**。课件说“函数组件无状态、类组件有状态”是 2019 年以前的情况：React 16.8 加入 **Hooks**（`useState` 这类以 use 开头、让函数组件获得额外能力的函数）之后，函数组件也能有 state，现在的新代码基本都用函数组件。"
       ],
       "takeaways": [
-        "props 向下传；事件回调把修改请求传回数据拥有者。",
-        "state 传给孩子后，在孩子眼中就是 props。"
+        "props 往下传数据；回调函数把“请帮我改”的请求往上传。",
+        "数据只在拥有它的组件里修改，其他组件通过 props 读取。",
+        "多个组件要用同一份数据 → 把 state 提升到它们共同的父组件。"
       ],
       "table": {
         "headers": [
@@ -98,30 +105,30 @@
         ],
         "rows": [
           [
-            "来源",
-            "父组件传入",
-            "组件自己持有"
+            "属于谁",
+            "父组件，交给子组件读",
+            "组件自己"
           ],
           [
-            "修改方式",
-            "子组件不直接修改",
-            "通过 setter / setState 请求更新"
+            "本组件能否修改",
+            "不能直接改；调用父组件传来的回调",
+            "能，但只能通过 setter / setState"
           ],
           [
-            "用途",
-            "配置、数据显示、回调",
-            "会随交互变化的数据"
+            "常见内容",
+            "要显示的数据、配置项、回调函数",
+            "输入框内容、计数、是否展开"
           ]
         ]
       },
       "example": {
         "lang": "jsx",
         "code": "import { useState } from 'react';\nfunction CounterButton({ count, onAdd }) {\n  return <button onClick={onAdd}>数量：{count}</button>;\n}\nexport default function Cart() {\n  const [count, setCount] = useState(0);\n  return <CounterButton count={count}\n    onAdd={() => setCount(n => n + 1)} />;\n}",
-        "explanation": "Cart 拥有 count；CounterButton 只显示 props 并报告点击。每次点击最终加 1。onClick={onAdd} 传函数，onClick={onAdd()} 会在渲染时立即调用，含义不同。"
+        "explanation": "Cart 拥有 count，把值和 onAdd 回调一起传给 CounterButton。点击时，CounterButton 只是调用 onAdd，真正执行 `setCount` 的是 Cart。Cart 重新渲染，新的 count 再作为 props 传下去，按钮显示加 1。注意 `onClick={onAdd}` 是把函数本身交给按钮，等点击时才调用；`onClick={onAdd()}` 会在渲染时立刻调用，交给按钮的是它的返回值 undefined。"
       },
       "question": {
         "prompt": "两个兄弟组件要同步显示同一个数量，应各自保存一份 state 吗？",
-        "answer": "通常把 state 提升到共同父组件，再把值与回调传给两个孩子，避免两份状态不同步。"
+        "answer": "通常不应该。各存一份就有两个源头，一个改了另一个不知道，显示会不一致。把 state 提升到共同父组件，两个孩子都从同一个值读取，需要修改时调用父组件传来的回调。"
       },
       "links": [
         {
@@ -140,22 +147,52 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "类组件通过 constructor / this.state 初始化，通过 setState 请求更新；函数组件通过 useState 获得当前值与 setter。直接给 state 对象赋值，不会按正常方式通知 React 重新渲染。",
-        "更新请求不会立即改掉当前事件处理函数读到的 state。依赖前一次结果时，传 updater 函数，让 React 按队列计算。两次 `setCount(count+1)` 都使用同一个快照值；两次 `setCount(n=>n+1)` 则连续加两次。",
-        "类的 setState 对对象作浅合并；Hook 的 setter 替换该状态值。所以更新 Hook 对象的一个字段时，通常用 `{...prev, field:newValue}` 保留其他字段。数组和对象也应创建新值，不直接原地修改。"
+        "先回到“组件就是函数”。函数每被调用一次，里面的局部变量都会重新创建，调用结束就消失。如果计数器写成 `let count = 0; count++`，下一次渲染又从 0 开始；而且改局部变量 React 并不知道，也就不会重新调用组件去刷新画面。所以组件需要两样东西：一个由 React 替你保存、下次渲染还在的值，和一个“值变了，请重新渲染”的通知方法。这两样合起来就是 **state**。",
+        "函数组件写 `const [count, setCount] = useState(0)`：0 是第一次渲染时的初始值，`count` 是本次渲染读到的值，`setCount` 是通知方法，常叫 **setter**。课件第 14–15 页是类组件的写法：在 `constructor`（创建组件对象时只运行一次的初始化函数）里写 `this.state = {date: new Date()}`，把数据挂在这个对象上；要改时调用 `this.setState({...})`。两种写法都只能通过 setter / setState 改值。直接写 `this.state.date = ...` 确实改了对象，但 React 没收到通知，画面不会更新。",
+        "关键是调用 setter 之后发生了什么。每次渲染时，`count` 只是一个普通常量，比如 0，在这一次函数调用里它永远是 0，这就是标题说的**快照**。`setCount(1)` 不会改动这个常量，只是交给 React 一张便条：“下次渲染用 1”。React 会等当前的事件处理函数整段跑完，把攒下的便条按顺序处理，然后才重新调用组件，新的那次调用里 `count` 才是 1。所以同一个处理函数里，紧跟在 setter 后面的 `console.log(count)` 打印的仍是旧值。",
+        "两种更新写法的差别就出在便条上写了什么。`setCount(count + 1)` 在写便条时就把值算好了：count 是 0，便条写“设成 1”；连写两次，两张便条都是“设成 1”，结果是 1。`setCount(n => n + 1)` 便条上写的是一个函数，意思是“拿前面便条处理完的结果，再加 1”；React 依次执行 0 → 1 → 2。这种传给 setter 的函数叫 **updater 函数**，新值要依赖旧值时就用它。",
+        "state 是对象时，两种组件的行为不同。类组件的 `setState({name: \"B\"})` 是**合并**：只改你写出来的字段，其他字段原样保留，所以课件说 setState 只能增加或修改属性、不会删掉属性。“浅合并”的“浅”指只看最外一层字段；如果某个字段本身是对象，它会被整个换掉，不会再往里合并。Hook 的 setter 是**替换**：你传什么，新 state 就是什么。`setUser({name: \"B\"})` 之后，原来的 age 字段就没了。只想改一个字段时写 `setUser(prev => ({...prev, name: \"B\"}))`：`...prev` 先把旧对象的所有字段复制进新对象，后面的 `name: \"B\"` 再把 name 覆盖掉。",
+        "为什么不直接写 `user.name = \"B\"` 或 `list.push(x)`？React 判断 state 有没有变，比的是“是不是同一个对象”（内存里的同一个位置），不会逐个字段去比。原地修改之后对象还是原来那个，React 会认为没变，可能跳过渲染。所以要造一个新对象或新数组再交给 setter，例如 `setList([...list, x])`。"
       ],
       "takeaways": [
-        "读代码先标出此次 render 的 state 值，再处理更新队列。",
-        "类 setState 浅合并；useState setter 替换值。"
+        "读代码时先写下“本次渲染里 state 等于多少”；在同一个处理函数里，它不会变。",
+        "setter 只是给下一次渲染留便条；新值依赖旧值时，用 `n => n + 1`。",
+        "类组件 setState 合并字段；Hook setter 整个替换，所以改对象要写 `{...prev, 字段: 新值}`。",
+        "对象和数组要新建一份再交给 setter，不要原地修改。"
       ],
+      "table": {
+        "headers": [
+          "写法（各写两次）",
+          "本次渲染的 count",
+          "两张便条",
+          "React 依次处理",
+          "下次渲染的 count"
+        ],
+        "rows": [
+          [
+            "`setCount(count + 1)`",
+            "0",
+            "设成 1；设成 1",
+            "0 → 1 → 1",
+            "1"
+          ],
+          [
+            "`setCount(n => n + 1)`",
+            "0",
+            "n+1；n+1",
+            "0 → 1 → 2",
+            "2"
+          ]
+        ]
+      },
       "example": {
         "lang": "jsx",
         "code": "import { useState } from 'react';\nexport default function Counter() {\n  const [count, setCount] = useState(0);\n  function addTwo() {\n    setCount(n => n + 1);\n    setCount(n => n + 1);\n    console.log(count);\n  }\n  return <button onClick={addTwo}>{count}</button>;\n}",
-        "explanation": "初始 0，第一次点击日志仍是 0；随后界面显示 2。若两行都改成 setCount(count+1)，第一次点击后界面是 1，因为两次都请求设置为 0+1。"
+        "explanation": "第一次点击时，本次渲染的 count 是 0。两行 `setCount(n => n + 1)` 只是留了两张便条，`console.log(count)` 读的还是本次快照，打印 0。处理函数结束后，React 依次执行便条 0 → 1 → 2，再重新渲染，按钮显示 2。如果两行都改成 `setCount(count + 1)`，两张便条都是“设成 0 + 1”，按钮显示 1。"
       },
       "question": {
         "prompt": "初始 n=5，同一事件中调用两次 setN(n+1)，与两次 setN(v=>v+1) 各得到多少？",
-        "answer": "前者得到 6；后者得到 7。前者两次都读取本次渲染快照 5，后者依次处理更新队列。"
+        "answer": "前者得到 6：本次渲染 n 是 5，两张便条都写“设成 6”。后者得到 7：便条是两个“加 1”的函数，React 依次执行 5 → 6 → 7。"
       },
       "links": [
         {
@@ -176,22 +213,24 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "类组件通常按 mount → update → unmount 理解：componentDidMount 可建立订阅，componentDidUpdate 响应变化，componentWillUnmount 清理。课件图中的 componentWillMount / WillReceiveProps / WillUpdate 是旧生命周期，不建议新代码照写。",
-        "函数组件用 Effect 与外部系统同步。依赖改变时先清理上一次 Effect，再运行新的；组件移除时也清理。Effect 并不是把类生命周期方法逐个改名，render 本身应保持纯粹。",
-        "空依赖数组表示 Effect 不依赖会变化的组件值；开发环境 Strict Mode 可能额外执行一轮 setup → cleanup 检查，因此“绝对只运行一次”不是可靠表述。"
+        "组件在屏幕上有一段“生命”：第一次出现在页面上叫**挂载（mount）**，因为 props 或 state 变了而重新渲染叫**更新（update）**，从页面上移除叫**卸载（unmount）**。课件第 17 页的图画的是类组件在这三个阶段会自动调用哪些方法：`componentDidMount` 在挂载后调用，`componentDidUpdate` 在每次更新后调用，`componentWillUnmount` 在卸载前调用。图里的 `componentWillMount`、`componentWillReceiveProps`、`componentWillUpdate` 已被 React 标为过时，认得即可，新代码不要再用。",
+        "为什么需要这些时机？渲染函数应当是**纯**的：只根据 props 和 state 算出画面描述，不做别的事，因为 React 可能在任何时候多次调用它。可组件常常要和 React 管不到的东西打交道，比如定时器、`window` 上的事件监听、和服务器的长连接。这些叫**外部系统**：它们由你开启，就得由你关闭，React 不会替你关。挂载后开、卸载前关，生命周期方法就是放这类代码的地方。",
+        "函数组件用 `useEffect(setup, deps)` 做同样的事。setup 函数在画面更新到屏幕之后运行，负责开启连接；setup 可以 return 一个函数，叫**清理函数**，负责关掉这次开启的东西。第二个参数叫**依赖数组**，列出 setup 里用到、而且会变的值。React 每次渲染后检查这些值：只要有一个和上次不同，就先运行上一次的清理函数，再用新值运行 setup；组件卸载时也会运行清理函数。",
+        "写成 `[]`（空依赖数组）表示 setup 不依赖任何会变的值，所以只在挂载后运行，卸载时清理。不过开发环境的 **Strict Mode**（React 帮你找错的检查模式）会故意多走一遍“setup → 清理 → setup”，检查清理有没有写对。所以“空数组 = 只运行一次”不是可靠的说法；可靠的说法是“每次 setup 都有一次对应的清理”。"
       ],
       "takeaways": [
-        "定时器、事件监听、订阅要成对清理。",
-        "依赖数组决定 Effect 何时重新同步。"
+        "渲染只负责计算画面；开定时器、加事件监听、连服务器放进 Effect。",
+        "开了什么就在清理函数里关掉什么：setInterval ↔ clearInterval，addEventListener ↔ removeEventListener。",
+        "依赖数组里有值变了 → 先清理旧的，再运行新的。"
       ],
       "example": {
         "lang": "jsx",
         "code": "import { useEffect, useState } from 'react';\nexport default function Clock() {\n  const [now, setNow] = useState(() => new Date());\n  useEffect(() => {\n    const id = setInterval(() => setNow(new Date()), 1000);\n    return () => clearInterval(id);\n  }, []);\n  return <time>{now.toLocaleTimeString()}</time>;\n}",
-        "explanation": "挂载后创建计时器，每秒请求更新 now；卸载时 clearInterval，避免组件消失后还继续工作。JSX 显示的是 state，不是定时器直接改 DOM。"
+        "explanation": "挂载后 setup 运行，开一个每秒触发一次的定时器，每次调用 `setNow` 请求重新渲染，`<time>` 显示新时间。组件卸载时，React 调用 setup 返回的 `() => clearInterval(id)`，定时器停止。界面上的时间来自 state，定时器并没有直接去改 DOM。"
       },
       "question": {
         "prompt": "为什么不能只 setInterval 而不在 Effect 中返回清理函数？",
-        "answer": "组件卸载或 Effect 重建后，旧计时器仍可能继续运行，导致重复工作和资源泄漏。清理函数负责撤销之前建立的外部连接。"
+        "answer": "`setInterval` 开的定时器属于浏览器，不会因为组件消失而自动停止。不清理的话，组件卸载后它还在每秒运行；如果 Effect 重新执行，还会再开一个新的，定时器越积越多。清理函数就是用来撤销 setup 开启的东西的。"
       },
       "links": [
         {
@@ -217,22 +256,24 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "React Bootstrap 用 React 组件重写 Bootstrap 的交互行为，避免一边用 React 管理 UI、一边又用 Bootstrap JS 手动改同一块 DOM。样式仍需要 Bootstrap CSS。",
-        "课件先展示原始 alert 的 class / data-dismiss，再展示 `<Alert variant=\"danger\" dismissible>`。variant 是外观，dismissible 提供关闭控件；应用通常还需要在 onClose 中更新状态，决定是否继续渲染。",
-        "导入 Button、Alert 等组件即可按 props 使用。课件中的 Jumbotron 等 API 属于旧版本示例，不保证在当前版本存在；重点理解组件组合和受控状态，不背完整组件清单。"
+        "原版 Bootstrap 有两部分：CSS 负责外观（颜色、间距、圆角），一段 JavaScript 负责交互，比如点 × 关闭提示框、点按钮展开下拉菜单。这段 JS（旧版依赖 jQuery 库）是**命令式**的，意思是它一步步下命令：找到某个 DOM 节点，把它删掉，或者给它加一个 class。",
+        "这和 React 冲突。React 认为页面上那块 DOM 是它根据 state 生成的，它记着“当前画面是什么”。如果 Bootstrap 的 JS 背着 React 把节点删了，React 记的画面和真实页面就不一致，下次更新可能出错。React Bootstrap 的做法是把每个交互组件都重写成真正的 React 组件，交互由 state 决定；外观仍使用原来的 Bootstrap CSS。",
+        "课件第 24–25 页做了对比。原版提示框写 `class=\"alert alert-danger\"`，再加 `data-dismiss=\"alert\"` 属性，Bootstrap JS 看到这个属性就负责把它删掉。React 版写 `<Alert variant=\"danger\" dismissible>`：`variant` 选外观，danger 是红色；`dismissible` 只负责画出 × 按钮。点 × 时，组件调用你传进去的 `onClose` 函数，你在里面把 state 改成 false，下次渲染就不再返回 Alert。提示框出不出现，始终由 state 决定。",
+        "用法就是普通的 import 加 props。`npm install react-bootstrap bootstrap` 下载两个包；`import Button from \"react-bootstrap/Button\"` 引入组件；还要单独 `import \"bootstrap/dist/css/bootstrap.min.css\"`（或用 CDN 链接）加载样式，否则组件没有 Bootstrap 的外观。课件里的 Jumbotron 是旧版本才有的组件，现在已经没有了；组件清单不用记，会读 props 和事件就行。"
       ],
       "takeaways": [
-        "安装组件库不等于已经加载 CSS。",
-        "把 UI 是否出现写成状态条件。"
+        "原版 Bootstrap JS 直接改 DOM；React Bootstrap 让 state 决定界面。",
+        "装了包还要导入 Bootstrap CSS，否则没有样式。",
+        "`dismissible` 只画出 × 按钮；真正隐藏要在 `onClose` 里改 state。"
       ],
       "example": {
         "lang": "jsx",
         "code": "// React 项目中先安装 react-bootstrap 和 bootstrap\nimport { useState } from 'react';\nimport Alert from 'react-bootstrap/Alert';\nimport Button from 'react-bootstrap/Button';\nimport 'bootstrap/dist/css/bootstrap.min.css';\nexport default function Notice() {\n  const [show, setShow] = useState(true);\n  return show ? (\n    <Alert variant=\"success\" dismissible onClose={() => setShow(false)}>\n      保存成功\n    </Alert>\n  ) : <Button onClick={() => setShow(true)}>再显示</Button>;\n}",
-        "explanation": "开始显示绿色提示；点击关闭，把 show 设为 false，改为显示按钮。按钮把 show 设回 true。不是手动删除 DOM 后希望 React 猜到变化。"
+        "explanation": "show 初始为 true，显示绿色的“保存成功”。点 × 触发 onClose，执行 `setShow(false)`；重新渲染时三元运算走冒号后面那一边，显示“再显示”按钮。点按钮把 show 改回 true，提示框再次出现。整个过程没有任何代码直接删 DOM，界面只是跟着 show 变。"
       },
       "question": {
         "prompt": "Alert 的 dismissible 和 onClose={() => setShow(false)} 分别做什么？",
-        "answer": "dismissible 提供关闭按钮；onClose 处理关闭动作并修改应用状态。条件渲染根据 show 决定是否继续显示 Alert。"
+        "answer": "`dismissible` 让 Alert 画出关闭按钮；`onClose` 是按钮被点击后 React Bootstrap 调用的函数，你在里面把 show 改成 false。下一次渲染时 `show ? <Alert> : ...` 不再返回 Alert，提示框才真正从页面消失。"
       },
       "links": [
         {
@@ -257,22 +298,24 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "React DOM 把 React 组件渲染到浏览器 DOM；React Native 把它们映射到原生平台组件。不是把 HTML 网页塞进手机浏览器。逻辑可以复用，但 div、p、CSS 选择器不能原样搬过去。",
-        "常用组件有 View、Text、Image、TextInput、ScrollView。文字放在 Text 里面；样式是 JavaScript 对象，使用 camelCase，例如 backgroundColor。数字尺寸通常表达逻辑像素，不写成 \"18px\"。",
-        "课件的 JavaScriptCore / bridge 图描述特定旧架构，不代表所有现代 React Native 环境都使用同一个引擎和桥接方式。考试理解 JS 逻辑与平台渲染分工即可。"
+        "React 本身只做一件事：根据数据算出画面描述。把描述真正画出来的是另一个包，叫**渲染器**。浏览器里的渲染器是 React DOM，它把描述变成 `<div>`、`<p>` 这些 DOM 节点。手机上的渲染器是 React Native，它把描述变成 iOS / Android 系统自带的界面控件，也叫**原生组件**，和用 Swift、Kotlin 写的 App 用的是同一种控件。React Native 不是在手机里打开一个网页。标题里的“宿主界面”就是渲染器最终画到的地方：浏览器 DOM，或者手机系统的控件。",
+        "手机系统里没有 DOM，所以 `div`、`p`、CSS 选择器都不能用，要换成 React Native 提供的组件：`View` 是容器，相当于 div；`Text` 显示文字，所有文字都必须放在 Text 里；`Image` 显示图片；`TextInput` 是输入框；`ScrollView` 是可以滚动的区域。组件、props、state、Hooks 的写法和网页版完全一样。",
+        "样式不写在 CSS 文件里，而是写成 JS 对象。属性名用 **camelCase**（驼峰式：去掉连字符，后面每个词首字母大写），`background-color` 写成 `backgroundColor`。尺寸直接写数字，如 `fontSize: 18`，单位是**逻辑像素**，也就是系统按屏幕密度换算后的单位，同一个数字在高清屏和普通屏上看起来差不多大，所以不写 \"18px\"。布局默认用 flexbox，而且默认 `flexDirection` 是 column（竖着排），和网页默认横着排相反。",
+        "课件第 32 页的架构图是这样分工的：你的 JS 代码在手机上的一个 JS 引擎（图中是 JavaScriptCore）里运行，通过 **bridge**（桥）把“要显示什么”的消息发给原生端，原生端负责真正画界面。这是旧架构，新版本可以换用别的引擎，通信方式也改成了直接调用。考试只需记住分工：JS 负责逻辑，原生端负责画。"
       ],
       "takeaways": [
-        "React 是组件模型；DOM 与 Native 是不同渲染目标。",
-        "Native 样式类似 CSS，但不是完整浏览器 CSS。"
+        "同一套 React 写法，换一个渲染器：React DOM 画成网页 DOM，React Native 画成手机原生控件。",
+        "View / Text 代替 div / p；样式是 camelCase 的 JS 对象，尺寸写数字，不带单位。",
+        "React Native 的 flex 默认竖排（column）。"
       ],
       "example": {
         "lang": "jsx",
         "code": "import { View, Text, StyleSheet } from 'react-native';\nexport default function Hello() {\n  return <View style={styles.page}>\n    <Text style={styles.title}>Hello Native</Text>\n  </View>;\n}\nconst styles = StyleSheet.create({\n  page: { flex: 1, alignItems: 'center', justifyContent: 'center' },\n  title: { fontSize: 18, fontWeight: 'bold', color: '#922636' }\n});",
-        "explanation": "在 React Native 项目中，View 占满可用区域并让 Text 居中。默认 flexDirection 为 column，因此 justifyContent 控制纵向主轴，alignItems 控制横向交叉轴。"
+        "explanation": "`flex: 1` 让 View 占满剩余空间。flex 布局里，元素排列的方向叫**主轴**，和它垂直的方向叫**交叉轴**。这里默认竖排，主轴是上下方向，`justifyContent: \"center\"` 让内容上下居中；交叉轴是左右方向，`alignItems: \"center\"` 让内容左右居中。结果是 18 号粗体文字显示在屏幕正中间。"
       },
       "question": {
         "prompt": "React Native 的 View、Text 可以直接用 div、p 替换吗？",
-        "answer": "不可以。Native 不使用浏览器 DOM 标签；View 和 Text 对应平台组件。共享的是 React 组件与状态思路，不是所有 HTML/CSS。"
+        "answer": "不可以。手机系统里没有 DOM，React Native 也不认识 div、p；View 和 Text 会被翻译成 iOS / Android 的原生控件。能共用的是 React 的组件、props、state 写法，不是 HTML 标签和 CSS。"
       },
       "links": [
         {
@@ -295,23 +338,23 @@
       ],
       "kind": "background",
       "paragraphs": [
-        "Expo 提供开发工具链；课件的 QR 码、同一局域网与刷新演示用于快速在设备上预览项目。环境版本要求会变，旧的 Node v6 等数字不应当作今天的安装要求。",
-        "Flutter、Xamarin、Ionic/Cordova 与热度图是生态对照。粗略区分：原生组件渲染与 WebView 承载网页是不同路线；不用记品牌发布时间、热度百分比或全部安装命令。"
+        "**Expo** 是给 React Native 用的一套开发工具：在电脑上启动开发服务器，手机装 Expo Go App，扫二维码就能在真机上运行项目，改了代码会自动刷新。手机要和电脑在同一个局域网里，才能连上电脑上的服务器。课件里的 Node v6 等版本号是当时的要求，现在不适用。",
+        "Flutter、Xamarin、Ionic / Cordova 是其他跨平台方案，可以按“界面最后怎么画出来”来区分：React Native 和 Xamarin 使用系统的原生控件；Flutter 用自带的引擎自己画；Ionic / Cordova 在 App 里嵌一个浏览器窗口（WebView）来显示网页。发布时间、热度百分比和安装命令都不用记。"
       ],
       "takeaways": [
-        "工具用于运行和预览，不能替代对组件与状态的理解。",
-        "背景页可跳过，遇到实际配置问题再查对应版本文档。"
+        "工具只是用来运行和预览，代替不了对组件和 state 的理解。",
+        "背景页可跳过，真要配置环境时再查对应版本的文档。"
       ]
     }
   ],
   "connections": [
-    "DOM 课件解释真实节点；React 在其上增加组件与状态管理。",
-    "React 发起数据请求，Node 后端返回数据，JSON 连接两端。"
+    "DOM 一讲讲的是真实节点；React 在它上面加了一层“数据决定画面”的组件模型。",
+    "React 在浏览器里发请求，Node 后端返回数据，两边用 JSON 交换。"
   ],
   "examChecklist": [
-    "解释 props、state、回调各自归谁负责。",
-    "推导两次直接 setter 与两次 updater 的区别。",
-    "指出旧生命周期与函数组件无状态说法的问题。",
-    "用 View/Text 与 div/p 比较 Native 和 Web。"
+    "说清 props、state、回调函数各自归哪个组件管。",
+    "推导 setCount(count + 1) 写两次和 setCount(n => n + 1) 写两次的结果差别。",
+    "指出旧生命周期方法和“函数组件无状态”说法的问题。",
+    "用 View / Text 和 div / p 对比 React Native 与网页。"
   ]
 }

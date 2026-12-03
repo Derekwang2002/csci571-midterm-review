@@ -4,19 +4,19 @@
     "title": "Web Services 与 REST",
     "section": "Web Service：让程序通过约定接口取数据",
     "priority": "core",
-    "summary": "本讲把前面的 HTTP、JSON、Node 串成程序之间的接口设计与调用流程。",
+    "summary": "本讲把前面的 HTTP、JSON、Node 串起来，讲程序之间的接口怎样设计、怎样调用。",
     "explanation": [
-      "本讲把前面的 HTTP、JSON、Node 串成程序之间的接口设计与调用流程。",
-      "人可以打开网页看书名，程序则希望拿到结构明确的数据。Web Service 把能力通过网络接口提供给程序：输入什么、用什么方法、返回什么结构，双方先有约定，客户端就不必猜页面里哪个 div 是价格。",
-      "课件列出的 SOAP、REST、Cloud Services 不完全处于同一分类层次：SOAP 是消息协议，REST 是架构风格，Cloud Services 描述服务与部署能力。设计接口时把通信方式、传输协议、数据格式、认证和运行平台分开判断；JSON 或 Protobuf 是格式，不是完整架构。"
+      "本讲把前面的 HTTP、JSON、Node 串起来，讲程序之间的接口怎样设计、怎样调用。",
+      "人打开网页看到书名和价格；可如果是程序想拿这些数据，从网页里猜“哪个 div 是价格”既麻烦又容易坏。**Web Service** 就是专门给程序用的网络接口：双方事先约好“发什么请求、用什么方法、会收到什么结构的数据”。这份约定叫接口**契约**，按契约写的客户端不需要解析网页。给程序调用的接口统称 **API**（Application Programming Interface）。",
+      "课件把 SOAP、REST、Cloud Services 并列，但它们不在同一个层面上。**SOAP** 是一种消息协议，规定请求和响应都要用特定格式的 XML“信封”包起来。**REST** 是一种架构风格，也就是一组设计原则（下一节讲）。**Cloud Services** 说的是服务部署在云平台上，和接口怎么设计无关。设计或分析接口时，要把通信方式、传输协议（如 HTTP）、数据格式（如 JSON、XML、Protobuf）、认证方式、运行平台分开看；用 JSON 只说明数据格式，说明不了整体架构。"
     ],
     "takeaways": [
-      "先读接口的输入输出契约，再看具体 SDK。",
-      "同一个云服务可以同时提供不同风格的 API。"
+      "先读接口契约：输入什么、得到什么，再看具体的 SDK。",
+      "同一个云服务可以同时提供多种风格的 API。"
     ],
     "question": {
       "prompt": "某服务部署在云端、返回 JSON，是否就一定是 REST？",
-      "answer": "不一定。部署位置和数据格式不足以证明 REST；还要看资源、统一接口、无状态通信等设计约束。"
+      "answer": "不一定。部署在哪、用什么数据格式，都不能说明它是 REST。要看它是否按资源组织接口、是否用统一的 HTTP 方法、每次请求是否自带完整信息等设计原则。"
     }
   },
   {
@@ -24,15 +24,15 @@
     "title": "内容地图",
     "section": "Web Service：让程序通过约定接口取数据",
     "priority": "core",
-    "summary": "先分清服务类型，再看 REST 方法、格式与认证，最后把云服务当作应用场景。",
+    "summary": "先分清几类服务，再看 REST 的方法、格式和认证，最后把云服务当作应用场景。",
     "explanation": [
-      "先分清服务类型，再看 REST 方法、格式与认证，最后把云服务当作应用场景。",
-      "人可以打开网页看书名，程序则希望拿到结构明确的数据。Web Service 把能力通过网络接口提供给程序：输入什么、用什么方法、返回什么结构，双方先有约定，客户端就不必猜页面里哪个 div 是价格。",
-      "课件列出的 SOAP、REST、Cloud Services 不完全处于同一分类层次：SOAP 是消息协议，REST 是架构风格，Cloud Services 描述服务与部署能力。设计接口时把通信方式、传输协议、数据格式、认证和运行平台分开判断；JSON 或 Protobuf 是格式，不是完整架构。"
+      "先分清几类服务，再看 REST 的方法、格式和认证，最后把云服务当作应用场景。",
+      "人打开网页看到书名和价格；可如果是程序想拿这些数据，从网页里猜“哪个 div 是价格”既麻烦又容易坏。**Web Service** 就是专门给程序用的网络接口：双方事先约好“发什么请求、用什么方法、会收到什么结构的数据”。这份约定叫接口**契约**，按契约写的客户端不需要解析网页。给程序调用的接口统称 **API**（Application Programming Interface）。",
+      "课件把 SOAP、REST、Cloud Services 并列，但它们不在同一个层面上。**SOAP** 是一种消息协议，规定请求和响应都要用特定格式的 XML“信封”包起来。**REST** 是一种架构风格，也就是一组设计原则（下一节讲）。**Cloud Services** 说的是服务部署在云平台上，和接口怎么设计无关。设计或分析接口时，要把通信方式、传输协议（如 HTTP）、数据格式（如 JSON、XML、Protobuf）、认证方式、运行平台分开看；用 JSON 只说明数据格式，说明不了整体架构。"
     ],
     "takeaways": [
-      "先读接口的输入输出契约，再看具体 SDK。",
-      "同一个云服务可以同时提供不同风格的 API。"
+      "先读接口契约：输入什么、得到什么，再看具体的 SDK。",
+      "同一个云服务可以同时提供多种风格的 API。"
     ]
   },
   {
@@ -40,15 +40,15 @@
     "title": "从网页到程序接口",
     "section": "Web Service：让程序通过约定接口取数据",
     "priority": "core",
-    "summary": "人阅读网页，程序通过有明确输入输出的 API 获取能力，不必依赖抓取页面结构。",
+    "summary": "人读网页；程序通过约定好输入输出的 API 获取数据，不用去解析网页结构。",
     "explanation": [
-      "人阅读网页，程序通过有明确输入输出的 API 获取能力，不必依赖抓取页面结构。",
-      "人可以打开网页看书名，程序则希望拿到结构明确的数据。Web Service 把能力通过网络接口提供给程序：输入什么、用什么方法、返回什么结构，双方先有约定，客户端就不必猜页面里哪个 div 是价格。",
-      "课件列出的 SOAP、REST、Cloud Services 不完全处于同一分类层次：SOAP 是消息协议，REST 是架构风格，Cloud Services 描述服务与部署能力。设计接口时把通信方式、传输协议、数据格式、认证和运行平台分开判断；JSON 或 Protobuf 是格式，不是完整架构。"
+      "人读网页；程序通过约定好输入输出的 API 获取数据，不用去解析网页结构。",
+      "人打开网页看到书名和价格；可如果是程序想拿这些数据，从网页里猜“哪个 div 是价格”既麻烦又容易坏。**Web Service** 就是专门给程序用的网络接口：双方事先约好“发什么请求、用什么方法、会收到什么结构的数据”。这份约定叫接口**契约**，按契约写的客户端不需要解析网页。给程序调用的接口统称 **API**（Application Programming Interface）。",
+      "课件把 SOAP、REST、Cloud Services 并列，但它们不在同一个层面上。**SOAP** 是一种消息协议，规定请求和响应都要用特定格式的 XML“信封”包起来。**REST** 是一种架构风格，也就是一组设计原则（下一节讲）。**Cloud Services** 说的是服务部署在云平台上，和接口怎么设计无关。设计或分析接口时，要把通信方式、传输协议（如 HTTP）、数据格式（如 JSON、XML、Protobuf）、认证方式、运行平台分开看；用 JSON 只说明数据格式，说明不了整体架构。"
     ],
     "takeaways": [
-      "先读接口的输入输出契约，再看具体 SDK。",
-      "同一个云服务可以同时提供不同风格的 API。"
+      "先读接口契约：输入什么、得到什么，再看具体的 SDK。",
+      "同一个云服务可以同时提供多种风格的 API。"
     ]
   },
   {
@@ -56,15 +56,15 @@
     "title": "几类 Web Services",
     "section": "Web Service：让程序通过约定接口取数据",
     "priority": "core",
-    "summary": "SOAP、REST 与云服务描述不同维度；不能把部署位置和接口风格当成互斥分类。",
+    "summary": "SOAP 是消息协议，REST 是设计风格，云服务说的是部署位置，三者不是同一层面的分类。",
     "explanation": [
-      "SOAP、REST 与云服务描述不同维度；不能把部署位置和接口风格当成互斥分类。",
-      "人可以打开网页看书名，程序则希望拿到结构明确的数据。Web Service 把能力通过网络接口提供给程序：输入什么、用什么方法、返回什么结构，双方先有约定，客户端就不必猜页面里哪个 div 是价格。",
-      "课件列出的 SOAP、REST、Cloud Services 不完全处于同一分类层次：SOAP 是消息协议，REST 是架构风格，Cloud Services 描述服务与部署能力。设计接口时把通信方式、传输协议、数据格式、认证和运行平台分开判断；JSON 或 Protobuf 是格式，不是完整架构。"
+      "SOAP 是消息协议，REST 是设计风格，云服务说的是部署位置，三者不是同一层面的分类。",
+      "人打开网页看到书名和价格；可如果是程序想拿这些数据，从网页里猜“哪个 div 是价格”既麻烦又容易坏。**Web Service** 就是专门给程序用的网络接口：双方事先约好“发什么请求、用什么方法、会收到什么结构的数据”。这份约定叫接口**契约**，按契约写的客户端不需要解析网页。给程序调用的接口统称 **API**（Application Programming Interface）。",
+      "课件把 SOAP、REST、Cloud Services 并列，但它们不在同一个层面上。**SOAP** 是一种消息协议，规定请求和响应都要用特定格式的 XML“信封”包起来。**REST** 是一种架构风格，也就是一组设计原则（下一节讲）。**Cloud Services** 说的是服务部署在云平台上，和接口怎么设计无关。设计或分析接口时，要把通信方式、传输协议（如 HTTP）、数据格式（如 JSON、XML、Protobuf）、认证方式、运行平台分开看；用 JSON 只说明数据格式，说明不了整体架构。"
     ],
     "takeaways": [
-      "先读接口的输入输出契约，再看具体 SDK。",
-      "同一个云服务可以同时提供不同风格的 API。"
+      "先读接口契约：输入什么、得到什么，再看具体的 SDK。",
+      "同一个云服务可以同时提供多种风格的 API。"
     ]
   },
   {
@@ -72,15 +72,15 @@
     "title": "设计 API 的考虑维度",
     "section": "Web Service：让程序通过约定接口取数据",
     "priority": "core",
-    "summary": "通信模式、协议、数据格式、认证与平台要分别判断；采用 JSON 不自动定义接口架构。",
+    "summary": "通信方式、协议、数据格式、认证、平台要分别判断；用了 JSON 不代表定下了接口架构。",
     "explanation": [
-      "通信模式、协议、数据格式、认证与平台要分别判断；采用 JSON 不自动定义接口架构。",
-      "人可以打开网页看书名，程序则希望拿到结构明确的数据。Web Service 把能力通过网络接口提供给程序：输入什么、用什么方法、返回什么结构，双方先有约定，客户端就不必猜页面里哪个 div 是价格。",
-      "课件列出的 SOAP、REST、Cloud Services 不完全处于同一分类层次：SOAP 是消息协议，REST 是架构风格，Cloud Services 描述服务与部署能力。设计接口时把通信方式、传输协议、数据格式、认证和运行平台分开判断；JSON 或 Protobuf 是格式，不是完整架构。"
+      "通信方式、协议、数据格式、认证、平台要分别判断；用了 JSON 不代表定下了接口架构。",
+      "人打开网页看到书名和价格；可如果是程序想拿这些数据，从网页里猜“哪个 div 是价格”既麻烦又容易坏。**Web Service** 就是专门给程序用的网络接口：双方事先约好“发什么请求、用什么方法、会收到什么结构的数据”。这份约定叫接口**契约**，按契约写的客户端不需要解析网页。给程序调用的接口统称 **API**（Application Programming Interface）。",
+      "课件把 SOAP、REST、Cloud Services 并列，但它们不在同一个层面上。**SOAP** 是一种消息协议，规定请求和响应都要用特定格式的 XML“信封”包起来。**REST** 是一种架构风格，也就是一组设计原则（下一节讲）。**Cloud Services** 说的是服务部署在云平台上，和接口怎么设计无关。设计或分析接口时，要把通信方式、传输协议（如 HTTP）、数据格式（如 JSON、XML、Protobuf）、认证方式、运行平台分开看；用 JSON 只说明数据格式，说明不了整体架构。"
     ],
     "takeaways": [
-      "先读接口的输入输出契约，再看具体 SDK。",
-      "同一个云服务可以同时提供不同风格的 API。"
+      "先读接口契约：输入什么、得到什么，再看具体的 SDK。",
+      "同一个云服务可以同时提供多种风格的 API。"
     ]
   },
   {
@@ -88,23 +88,23 @@
     "title": "调用方式与访问凭据",
     "section": "客户端调用：原始 HTTP、SDK 与凭据",
     "priority": "core",
-    "summary": "直接 HTTP 与 SDK 都要遵守接口契约；OAuth、Bearer、错误状态与访问额度属于不同问题。",
+    "summary": "直接发 HTTP 和用 SDK 都要遵守接口约定；OAuth、Bearer token、错误状态码、调用配额是不同的问题。",
     "explanation": [
-      "直接 HTTP 与 SDK 都要遵守接口契约；OAuth、Bearer、错误状态与访问额度属于不同问题。",
-      "手写 fetch 与使用服务商 SDK 最终都可能发 HTTP 请求。SDK 包装序列化、请求和响应解析，并不免除你理解状态码、配额、身份与错误的责任。OAuth 描述授权机制；Bearer token 表示持有该凭据即可作为访问证明的一种使用方式。",
-      "客户端代码先检查 HTTP 状态再解析数据：fetch 得到 404 通常仍兑现为 Response，不会自动进入 catch。下面展示调用形状，接口与凭据均是占位值；需要对应服务器、权限和浏览器跨源配置才能真实调用。"
+      "直接发 HTTP 和用 SDK 都要遵守接口约定；OAuth、Bearer token、错误状态码、调用配额是不同的问题。",
+      "调用 API 有两种方式：自己用 `fetch` 拼 HTTP 请求，或者用服务商提供的 **SDK**（一组封装好的函数）。SDK 替你处理了请求格式、数据转换这些细节，但底层仍是 HTTP 请求，状态码、调用次数限制（配额）、身份凭据、错误处理这些问题你还是要懂。访问受保护的接口时，常在请求头里写 `Authorization: Bearer <token>`。**Bearer** 的意思是“持有者”：谁拿着这个 token，服务器就认谁有权限，所以 token 不能泄露。token 常通过 **OAuth** 流程获得，OAuth 解决的是授权问题。",
+      "客户端代码要先检查 HTTP 状态再解析数据。前面 Node 一讲讲过：fetch 收到 404，Promise 照样正常完成，不会自动进 catch。下面的代码只展示调用的写法，地址和 token 都是占位值；真要运行，需要对应的服务器、有效凭据，跨源时还需要服务器开启 CORS。"
     ],
     "takeaways": [
-      "CORS、认证、HTTPS、数据解析分别解决不同问题。"
+      "CORS（浏览器能否读跨源响应）、认证（你是谁）、HTTPS（传输加密）、数据解析是四个不同问题。"
     ],
     "example": {
       "lang": "js",
       "code": "async function loadBook(apiBase, accessToken) {\n  const response = await fetch(new URL('/books/7', apiBase), {\n    headers: {\n      Accept: 'application/json',\n      Authorization: `Bearer ${accessToken}`\n    }\n  });\n  if (!response.ok) throw new Error(`HTTP ${response.status}`);\n  return response.json();\n}\n// 有真实 API 时调用：await loadBook(apiBase, accessToken)\n// 200 + {\"id\":7,\"title\":\"Web\"} → 返回对象\n// 404 → 抛出 Error(\"HTTP 404\")",
-      "explanation": "函数本身不发送请求，调用时才发送。Authorization 不会自动产生有效 token；服务器仍要验证。跨源时还需服务器允许相应请求，不能靠客户端加一个 CORS 响应头解决。"
+      "explanation": "定义函数时不会发请求，调用时才发。服务器回 200 和 JSON 正文：response.ok 为 true，解析后返回书的对象。服务器回 404：ok 为 false，函数主动抛出 Error(\"HTTP 404\")，调用方可以用 try/catch 接住。把 token 写进 Authorization 头只是出示凭据，是否有效由服务器验证；跨源时也要服务器在响应里允许，客户端自己加 CORS 头没有用。"
     },
     "question": {
       "prompt": "fetch 返回 404 时，为什么直接写 response.json() 可能把错误对象当成正常数据？",
-      "answer": "HTTP 404 通常不会让 fetch 自动拒绝；如果错误响应也是 JSON，它仍可被解析。先检查 response.ok，再走成功数据处理。"
+      "answer": "404 不会让 fetch 失败。如果服务器的错误响应正文也是 JSON（比如 {\"error\":\"not found\"}），response.json() 照样能解析成功，代码就会把这个错误信息当成书的数据。所以要先检查 response.ok。"
     }
   },
   {
@@ -112,14 +112,14 @@
     "title": "云服务范围",
     "section": "云平台、目录与产品配额：背景阅读",
     "priority": "skim",
-    "summary": "托管、存储、备份、内容交付等是能力分类，费用与产品例子作背景，不逐项背诵。",
+    "summary": "计算托管、存储、备份、内容分发是按能力分类；价格和产品例子只是背景，不用逐个背。",
     "explanation": [
-      "托管、存储、备份、内容交付等是能力分类，费用与产品例子作背景，不逐项背诵。",
-      "这些页展示计算托管、存储、内容交付、商品 API、搜索与云同步等应用。云平台提供运行或服务能力，SDK 让程序调用服务，REST 描述接口设计；三者不互相替代。“无需自己维护服务器”也不等于没有服务器在执行。",
-      "App Engine 的旧配额、EC2 的示例价格、支持语言/操作系统与产品目录会变化，不作为背诵清单，也不当成当前服务承诺。第 34 页的可编程搜索重在理解把外部能力集成到自己页面。"
+      "计算托管、存储、备份、内容分发是按能力分类；价格和产品例子只是背景，不用逐个背。",
+      "这些页展示云上的各种服务：运行程序的计算服务、存储、内容分发、商品 API、搜索、云同步。要分清三件事：云平台提供运行环境和各种服务；SDK 让你的程序调用这些服务；REST 是设计接口的一种风格。三者不能互相替代。“不用自己维护服务器”也不代表没有服务器，只是服务器由云厂商管理。",
+      "App Engine 的旧配额、EC2 的示例价格、支持的语言和操作系统、产品目录都会变，不用背，也不能当成现在的服务承诺。第 34 页的可编程搜索，重点是理解“把外部服务的能力嵌进自己的页面”。"
     ],
     "takeaways": [
-      "保留“托管应用”和“调用 API”的区别，跳过产品榜单、价格和历史版本。"
+      "记住“把程序托管在云上”和“调用云服务的 API”是两回事，产品列表、价格、旧版本都跳过。"
     ]
   },
   {
@@ -127,20 +127,20 @@
     "title": "REST 的资源视角",
     "section": "资源、表示与无状态请求",
     "priority": "core",
-    "summary": "URI 标识资源，表示传递其状态，统一接口组织操作；创始人和年份不进入记忆任务。",
+    "summary": "网址标识资源，表示传递资源当前的内容，统一接口组织操作；提出者和年份不用记。",
     "explanation": [
-      "URI 标识资源，表示传递其状态，统一接口组织操作；创始人和年份不进入记忆任务。",
-      "把书看作资源，用 /books/7 标识它；客户端收到的是它的一份表示，例如 JSON。资源本身不是某个必须位于磁盘上的 7.json 文件。REST 强调客户端与服务器分离、无状态、可缓存性、统一接口、分层，code-on-demand 是可选约束。",
-      "无状态要求每次请求足够完整，不依赖服务器记住“这个用户上一页刚选了哪本书”。GET /books/7 明确说明要哪本；只有 GET /selected-book、需要查之前会话才知道书号，就体现了对会话上下文的依赖。服务器保存图书数据库并不违反无状态。",
-      "课件第 10 页用“不使用 Cookie”强调避免服务器会话上下文；实际分析应追问请求是否自包含，不能只看有没有 Cookie。REST 本身也不提供加密或认证；HTTPS 提供传输保护，80/443 是否能通过防火墙取决于策略，并非永远开放。"
+      "网址标识资源，表示传递资源当前的内容，统一接口组织操作；提出者和年份不用记。",
+      "REST 的出发点是把服务器上的东西都看成**资源**：一本书、一个订单、一个用户。每个资源用一个 **URI**（网址路径）来标识，比如 `/books/7` 就是“7 号书”。客户端请求时拿到的不是资源本身，而是它的一份**表示**（representation），比如一段描述这本书的 JSON；同一本书也可以表示成 HTML 或 XML。资源也不一定对应磁盘上真有一个 7.json 文件，它可能来自数据库。",
+      "REST 提出了几条设计约束：客户端和服务器分离、无状态、响应可以被缓存、统一接口、分层系统，以及可选的“服务器下发代码给客户端运行”（code-on-demand）。其中**无状态**最常考：每个请求都要自带完整信息，服务器不靠记住“这个客户上一步做了什么”来理解它。`GET /books/7` 自己就说清楚了要哪本书；如果设计成 `GET /selected-book`，服务器得先回忆你之前选过哪本，这就依赖了会话上下文。注意，服务器在数据库里存图书数据并不违反无状态，那是资源本身的数据，不是“记得你上一步”。",
+      "课件第 10 页用“不使用 Cookie”来强调无状态，但真正要判断的是请求是否自带完整信息，不能只看有没有 Cookie。另外，REST 本身不负责加密或认证：加密靠 HTTPS；80、443 端口能不能穿过防火墙取决于网络策略，也不是永远畅通。"
     ],
     "takeaways": [
-      "资源是被操作的对象；URI 标识它，表示是传输的内容。",
-      "无状态 ≠ 不存数据库，也不等于请求完全没有凭据。"
+      "资源是被操作的对象，URI 标识它，表示是实际传输的内容。",
+      "无状态 ≠ 不用数据库，也不等于请求里不能带凭据。"
     ],
     "question": {
       "prompt": "GET /books/7 时服务器查询数据库，是否违反 REST 的无状态约束？",
-      "answer": "不违反，数据库保存的是资源状态。关键是请求已说明资源与所需信息，不依赖服务器记住此前客户端的会话步骤。"
+      "answer": "不违反。数据库里存的是资源数据。无状态要求的是：请求本身已经说清要哪本书，服务器不需要记住这个客户之前的操作步骤就能处理。"
     },
     "links": [
       {
@@ -154,18 +154,18 @@
     "title": "接口风格比较",
     "section": "REST、SOAP、RPC、GraphQL 如何比较",
     "priority": "core",
-    "summary": "REST、SOAP、RPC、GraphQL 的组织方式不同，不能只根据是否使用 HTTP 或 JSON 判断。",
+    "summary": "REST、SOAP、RPC、GraphQL 组织接口的方式不同，不能只凭是否用 HTTP 或 JSON 来判断。",
     "explanation": [
-      "REST、SOAP、RPC、GraphQL 的组织方式不同，不能只根据是否使用 HTTP 或 JSON 判断。",
-      "用“接口围绕什么组织”来区分：REST 围绕资源与统一接口；RPC 围绕远程调用方法；SOAP 规定 XML 消息封装；GraphQL 用 schema 和查询语言表达所需字段。它们都可能使用 HTTP，但不因此成为同一种接口。",
-      "不要背“某个永远更简单/强大”。例如只要书名时，GraphQL 可表达选择 title；REST 可以提供适合该场景的表示或字段筛选。复杂度还取决于缓存、错误模型、版本与实现需求。"
+      "REST、SOAP、RPC、GraphQL 组织接口的方式不同，不能只凭是否用 HTTP 或 JSON 来判断。",
+      "区分它们，就问“接口是围绕什么组织的”。**REST** 围绕资源：每样东西有一个网址，用统一的 HTTP 方法操作。**RPC**（Remote Procedure Call，远程过程调用）围绕函数：像调用本地函数一样，告诉服务器“执行 getBook，参数是 7”。**SOAP** 规定了一套 XML 信封格式来包装请求和响应。**GraphQL** 先用 schema 描述有哪些数据和字段，客户端用一种查询语言写明“我要哪本书的哪些字段”。它们都可以跑在 HTTP 上，但不会因此变成同一种东西。",
+      "不要背“哪个永远更简单、更强”。比如只想要书名：GraphQL 可以只查 title 字段；REST 也可以专门提供一个精简的表示，或者支持字段筛选参数。哪个更合适，还要看缓存、错误处理、版本升级和团队实现。"
     ],
     "takeaways": [
-      "协议、架构风格、查询语言和数据格式分层比较。"
+      "把协议、架构风格、查询语言、数据格式放在不同层面比较。"
     ],
     "question": {
       "prompt": "请求 body 使用 JSON-RPC 的 method:getBook，就因为 JSON + HTTP 而变成 REST 吗？",
-      "answer": "不会。这个例子围绕远程方法调用组织接口；数据格式和传输协议不改变它的接口风格。"
+      "answer": "不会。这个接口是按“调用哪个函数”来组织的，属于 RPC。用 JSON 只是数据格式，用 HTTP 只是传输方式，都不改变它的接口风格。"
     }
   },
   {
@@ -173,16 +173,16 @@
     "title": "无状态与传输保护",
     "section": "资源、表示与无状态请求",
     "priority": "core",
-    "summary": "每次请求应自包含；资源数据库不违反无状态，REST 本身也不自动提供加密或认证。",
+    "summary": "每个请求要自带完整信息；服务器有数据库不违反无状态；REST 本身不负责加密和认证。",
     "explanation": [
-      "每次请求应自包含；资源数据库不违反无状态，REST 本身也不自动提供加密或认证。",
-      "把书看作资源，用 /books/7 标识它；客户端收到的是它的一份表示，例如 JSON。资源本身不是某个必须位于磁盘上的 7.json 文件。REST 强调客户端与服务器分离、无状态、可缓存性、统一接口、分层，code-on-demand 是可选约束。",
-      "无状态要求每次请求足够完整，不依赖服务器记住“这个用户上一页刚选了哪本书”。GET /books/7 明确说明要哪本；只有 GET /selected-book、需要查之前会话才知道书号，就体现了对会话上下文的依赖。服务器保存图书数据库并不违反无状态。",
-      "课件第 10 页用“不使用 Cookie”强调避免服务器会话上下文；实际分析应追问请求是否自包含，不能只看有没有 Cookie。REST 本身也不提供加密或认证；HTTPS 提供传输保护，80/443 是否能通过防火墙取决于策略，并非永远开放。"
+      "每个请求要自带完整信息；服务器有数据库不违反无状态；REST 本身不负责加密和认证。",
+      "REST 的出发点是把服务器上的东西都看成**资源**：一本书、一个订单、一个用户。每个资源用一个 **URI**（网址路径）来标识，比如 `/books/7` 就是“7 号书”。客户端请求时拿到的不是资源本身，而是它的一份**表示**（representation），比如一段描述这本书的 JSON；同一本书也可以表示成 HTML 或 XML。资源也不一定对应磁盘上真有一个 7.json 文件，它可能来自数据库。",
+      "REST 提出了几条设计约束：客户端和服务器分离、无状态、响应可以被缓存、统一接口、分层系统，以及可选的“服务器下发代码给客户端运行”（code-on-demand）。其中**无状态**最常考：每个请求都要自带完整信息，服务器不靠记住“这个客户上一步做了什么”来理解它。`GET /books/7` 自己就说清楚了要哪本书；如果设计成 `GET /selected-book`，服务器得先回忆你之前选过哪本，这就依赖了会话上下文。注意，服务器在数据库里存图书数据并不违反无状态，那是资源本身的数据，不是“记得你上一步”。",
+      "课件第 10 页用“不使用 Cookie”来强调无状态，但真正要判断的是请求是否自带完整信息，不能只看有没有 Cookie。另外，REST 本身不负责加密或认证：加密靠 HTTPS；80、443 端口能不能穿过防火墙取决于网络策略，也不是永远畅通。"
     ],
     "takeaways": [
-      "资源是被操作的对象；URI 标识它，表示是传输的内容。",
-      "无状态 ≠ 不存数据库，也不等于请求完全没有凭据。"
+      "资源是被操作的对象，URI 标识它，表示是实际传输的内容。",
+      "无状态 ≠ 不用数据库，也不等于请求里不能带凭据。"
     ]
   },
   {
@@ -190,25 +190,25 @@
     "title": "HTML 图书流程",
     "section": "同一资源可以返回 HTML、XML 或 JSON",
     "priority": "core",
-    "summary": "书单链接、详情链接和订购动作展示 HTML 也能承载资源表示与下一步交互。",
+    "summary": "书单链接、详情链接和下单操作说明 HTML 也能作为资源的表示，并引导下一步操作。",
     "explanation": [
-      "书单链接、详情链接和订购动作展示 HTML 也能承载资源表示与下一步交互。",
-      "课件用同一套图书操作对照 HTML、XML、JSON。表示格式会变化，资源“书 7”仍然是同一个概念。Accept 描述客户端希望收到的类型；Content-Type 描述这条消息实际使用的类型。",
-      "第 20 页称 HTML 不适合作为 REST 响应，不能把它记成协议禁令：第 11 页已经展示 HTML 与链接的 REST 交互，REST 也不限定只能 JSON。第 14 页的 text/json 应改为常用的 application/json；JSON 的引号、逗号和数组结构仍须合法。",
-      "表示中的链接给客户端下一步可做的动作，例如书详情里给出订购链接。统一接口不只是把函数名换成 URL；还涉及可识别的资源、自描述消息与通过表示驱动交互。"
+      "书单链接、详情链接和下单操作说明 HTML 也能作为资源的表示，并引导下一步操作。",
+      "课件用同一套图书操作，分别展示 HTML、XML、JSON 三种表示。格式变了，资源“7 号书”还是同一个。客户端和服务器靠两个请求 / 响应头来商量格式：**Accept** 写在请求里，表示“我希望收到哪些格式”；**Content-Type** 写在消息上，说明“这条消息的正文实际是什么格式”。请求带正文时，请求的 Content-Type 说明请求正文的格式；响应的 Content-Type 说明响应正文的格式。服务器给不出客户端想要的格式时，可以回 406 Not Acceptable。",
+      "第 20 页说 HTML 不适合作 REST 的响应，这不是协议规定：第 11 页就展示了用 HTML 和链接完成的 REST 交互，REST 也从没规定必须用 JSON。第 14 页写的 `text/json` 应该改成标准的 `application/json`；JSON 里的引号、逗号、数组也必须合法。",
+      "表示里还可以带**链接**，告诉客户端下一步能做什么，比如书的详情里给出“下单”的地址，客户端顺着链接走，不用自己拼网址。REST 说的**统一接口**不只是“把函数名换成网址”，还包括：每个资源有可识别的地址，每条消息自己说明自己（比如带 Content-Type），以及通过表示里的链接推动下一步交互。"
     ],
     "takeaways": [
-      "先读 Content-Type，再决定怎样解析 body。",
-      "HTML 可以是资源表示；JSON 格式本身也不能证明 REST。"
+      "Accept：我想要什么格式。Content-Type：这条消息实际是什么格式。先看 Content-Type 再决定怎么解析。",
+      "HTML 也可以是资源的表示；用了 JSON 也不能证明就是 REST。"
     ],
     "example": {
       "lang": "http",
       "code": "GET /books/7 HTTP/1.1\nHost: api.example\nAccept: application/json\n\nHTTP/1.1 200 OK\nContent-Type: application/json\nVary: Accept\n\n{\"id\":7,\"title\":\"Web\",\"links\":{\"self\":\"/books/7\",\"orders\":\"/orders\"}}",
-      "explanation": "这是请求与响应的两段报文。若服务支持 HTML，Accept:text/html 可得到 HTML 表示；不支持的类型可能得到 406。Vary:Accept 告诉缓存区分按此请求头选择的表示。"
+      "explanation": "上面是请求，下面是响应。客户端说想要 JSON，服务器回 200，并用 Content-Type 说明正文是 JSON。`Vary: Accept` 是写给中间缓存看的：同一个网址会因为 Accept 不同而返回不同格式，缓存要分开存。正文里的 links 告诉客户端这本书自己的地址和下单的地址。"
     },
     "question": {
       "prompt": "Accept:application/json 与响应 Content-Type:text/html 谁决定 response.json() 能否正确解析？",
-      "answer": "解析器面对的是实际响应 body，Content-Type 描述服务器发来的类型；请求中的 Accept 不会把 HTML 自动变成 JSON。应先检查响应状态与类型。"
+      "answer": "由响应实际的正文决定，Content-Type 如实描述了它：这里服务器发来的是 HTML，response.json() 会解析失败。请求里的 Accept 只是愿望，不会把 HTML 变成 JSON。应先检查状态码和 Content-Type 再解析。"
     }
   },
   {
@@ -216,16 +216,16 @@
     "title": "XML 图书表示",
     "section": "同一资源可以返回 HTML、XML 或 JSON",
     "priority": "core",
-    "summary": "同一书单和详情可用 XML 表达；改变格式不等于改变了被标识的资源。",
+    "summary": "同样的书单和详情可以用 XML 表达；换了格式，被标识的资源还是同一个。",
     "explanation": [
-      "同一书单和详情可用 XML 表达；改变格式不等于改变了被标识的资源。",
-      "课件用同一套图书操作对照 HTML、XML、JSON。表示格式会变化，资源“书 7”仍然是同一个概念。Accept 描述客户端希望收到的类型；Content-Type 描述这条消息实际使用的类型。",
-      "第 20 页称 HTML 不适合作为 REST 响应，不能把它记成协议禁令：第 11 页已经展示 HTML 与链接的 REST 交互，REST 也不限定只能 JSON。第 14 页的 text/json 应改为常用的 application/json；JSON 的引号、逗号和数组结构仍须合法。",
-      "表示中的链接给客户端下一步可做的动作，例如书详情里给出订购链接。统一接口不只是把函数名换成 URL；还涉及可识别的资源、自描述消息与通过表示驱动交互。"
+      "同样的书单和详情可以用 XML 表达；换了格式，被标识的资源还是同一个。",
+      "课件用同一套图书操作，分别展示 HTML、XML、JSON 三种表示。格式变了，资源“7 号书”还是同一个。客户端和服务器靠两个请求 / 响应头来商量格式：**Accept** 写在请求里，表示“我希望收到哪些格式”；**Content-Type** 写在消息上，说明“这条消息的正文实际是什么格式”。请求带正文时，请求的 Content-Type 说明请求正文的格式；响应的 Content-Type 说明响应正文的格式。服务器给不出客户端想要的格式时，可以回 406 Not Acceptable。",
+      "第 20 页说 HTML 不适合作 REST 的响应，这不是协议规定：第 11 页就展示了用 HTML 和链接完成的 REST 交互，REST 也从没规定必须用 JSON。第 14 页写的 `text/json` 应该改成标准的 `application/json`；JSON 里的引号、逗号、数组也必须合法。",
+      "表示里还可以带**链接**，告诉客户端下一步能做什么，比如书的详情里给出“下单”的地址，客户端顺着链接走，不用自己拼网址。REST 说的**统一接口**不只是“把函数名换成网址”，还包括：每个资源有可识别的地址，每条消息自己说明自己（比如带 Content-Type），以及通过表示里的链接推动下一步交互。"
     ],
     "takeaways": [
-      "先读 Content-Type，再决定怎样解析 body。",
-      "HTML 可以是资源表示；JSON 格式本身也不能证明 REST。"
+      "Accept：我想要什么格式。Content-Type：这条消息实际是什么格式。先看 Content-Type 再决定怎么解析。",
+      "HTML 也可以是资源的表示；用了 JSON 也不能证明就是 REST。"
     ]
   },
   {
@@ -233,23 +233,23 @@
     "title": "XML 创建订单",
     "section": "创建订单：请求体、201 与 Location",
     "priority": "core",
-    "summary": "客户端 POST 订单信息，服务器以 201 Created 与 Location 标识新建资源。",
+    "summary": "客户端用 POST 提交订单内容，服务器回 201 Created，并用 Location 给出新订单的地址。",
     "explanation": [
-      "客户端 POST 订单信息，服务器以 201 Created 与 Location 标识新建资源。",
-      "POST /orders 表示向订单集合提交新订单。请求的 Content-Type 让服务器知道怎样读正文；成功创建后，201 Created 表达结果，Location 指向新资源。Location 不是响应格式，也不表示浏览器一定像 302 那样自动跳转。",
-      "XML 与 JSON 的两个课件例子描述同一流程。下面改用有效 JSON，补上明确字段；真正的价格、权限和库存仍由服务端校验，不能因为客户端提交了某个值就信任它。"
+      "客户端用 POST 提交订单内容，服务器回 201 Created，并用 Location 给出新订单的地址。",
+      "`POST /orders` 的意思是“往订单集合里新建一个订单”。订单内容放在请求**正文**（body）里，请求的 Content-Type 告诉服务器正文是什么格式，服务器才知道怎么读。创建成功后，服务器回 **201 Created**（“已创建”），并在 **Location** 响应头里给出新订单的地址，比如 `/orders/42`。Location 不是格式说明，也不会让浏览器像 302 重定向那样自动跳过去，它只是告诉客户端“新东西在这里”。",
+      "课件分别用 XML 和 JSON 演示了同一个流程。下面改用合法的 JSON，并写清楚字段。要记住：价格、库存、用户有没有权限下单，都必须由服务器检查，不能因为客户端在请求里写了什么就照单全收。"
     ],
     "takeaways": [
-      "请求 Content-Type 管输入格式；201 / Location 管创建结果。"
+      "请求的 Content-Type 说明“我发的正文是什么格式”；201 + Location 说明“创建好了，在这里”。"
     ],
     "example": {
       "lang": "http",
       "code": "POST /orders HTTP/1.1\nHost: api.example\nContent-Type: application/json\n\n{\"bookId\":7,\"quantity\":2}\n\nHTTP/1.1 201 Created\nLocation: /orders/42\nContent-Type: application/json\n\n{\"id\":42,\"bookId\":7,\"quantity\":2}",
-      "explanation": "上半是请求，下半是成功响应，不是一条混合报文。客户端随后可 GET /orders/42；重复发同样 POST 则可能又创建 /orders/43。"
+      "explanation": "上半是请求，下半是成功的响应，是两条消息。客户端想查看新订单，就再发 `GET /orders/42`。如果把同样的 POST 再发一次，服务器可能又建一个 /orders/43，这就是 POST 不幂等的表现。"
     },
     "question": {
       "prompt": "创建成功后返回 201 和 Location:/orders/42，客户端怎样读取新订单？",
-      "answer": "发 GET /orders/42。201 说明创建成功，Location 标识新资源；它并不自动证明重试 POST 不会产生重复订单。"
+      "answer": "再发一个 GET /orders/42。201 表示创建成功，Location 给出新资源的地址；但这并不能保证重发 POST 不会产生重复订单。"
     }
   },
   {
@@ -257,16 +257,16 @@
     "title": "JSON 图书表示",
     "section": "同一资源可以返回 HTML、XML 或 JSON",
     "priority": "core",
-    "summary": "JSON 对象和链接表达书单与详情；Content-Type 应使用 application/json，而非课件的 text/json。",
+    "summary": "用 JSON 对象和链接表达书单和详情；Content-Type 应写 application/json，不是课件里的 text/json。",
     "explanation": [
-      "JSON 对象和链接表达书单与详情；Content-Type 应使用 application/json，而非课件的 text/json。",
-      "课件用同一套图书操作对照 HTML、XML、JSON。表示格式会变化，资源“书 7”仍然是同一个概念。Accept 描述客户端希望收到的类型；Content-Type 描述这条消息实际使用的类型。",
-      "第 20 页称 HTML 不适合作为 REST 响应，不能把它记成协议禁令：第 11 页已经展示 HTML 与链接的 REST 交互，REST 也不限定只能 JSON。第 14 页的 text/json 应改为常用的 application/json；JSON 的引号、逗号和数组结构仍须合法。",
-      "表示中的链接给客户端下一步可做的动作，例如书详情里给出订购链接。统一接口不只是把函数名换成 URL；还涉及可识别的资源、自描述消息与通过表示驱动交互。"
+      "用 JSON 对象和链接表达书单和详情；Content-Type 应写 application/json，不是课件里的 text/json。",
+      "课件用同一套图书操作，分别展示 HTML、XML、JSON 三种表示。格式变了，资源“7 号书”还是同一个。客户端和服务器靠两个请求 / 响应头来商量格式：**Accept** 写在请求里，表示“我希望收到哪些格式”；**Content-Type** 写在消息上，说明“这条消息的正文实际是什么格式”。请求带正文时，请求的 Content-Type 说明请求正文的格式；响应的 Content-Type 说明响应正文的格式。服务器给不出客户端想要的格式时，可以回 406 Not Acceptable。",
+      "第 20 页说 HTML 不适合作 REST 的响应，这不是协议规定：第 11 页就展示了用 HTML 和链接完成的 REST 交互，REST 也从没规定必须用 JSON。第 14 页写的 `text/json` 应该改成标准的 `application/json`；JSON 里的引号、逗号、数组也必须合法。",
+      "表示里还可以带**链接**，告诉客户端下一步能做什么，比如书的详情里给出“下单”的地址，客户端顺着链接走，不用自己拼网址。REST 说的**统一接口**不只是“把函数名换成网址”，还包括：每个资源有可识别的地址，每条消息自己说明自己（比如带 Content-Type），以及通过表示里的链接推动下一步交互。"
     ],
     "takeaways": [
-      "先读 Content-Type，再决定怎样解析 body。",
-      "HTML 可以是资源表示；JSON 格式本身也不能证明 REST。"
+      "Accept：我想要什么格式。Content-Type：这条消息实际是什么格式。先看 Content-Type 再决定怎么解析。",
+      "HTML 也可以是资源的表示；用了 JSON 也不能证明就是 REST。"
     ]
   },
   {
@@ -274,14 +274,14 @@
     "title": "JSON 创建订单",
     "section": "创建订单：请求体、201 与 Location",
     "priority": "core",
-    "summary": "请求体需要有效 JSON；成功响应的 Location 可供下一次 GET 获取新订单。",
+    "summary": "请求正文必须是合法 JSON；成功响应的 Location 让客户端下次能 GET 到新订单。",
     "explanation": [
-      "请求体需要有效 JSON；成功响应的 Location 可供下一次 GET 获取新订单。",
-      "POST /orders 表示向订单集合提交新订单。请求的 Content-Type 让服务器知道怎样读正文；成功创建后，201 Created 表达结果，Location 指向新资源。Location 不是响应格式，也不表示浏览器一定像 302 那样自动跳转。",
-      "XML 与 JSON 的两个课件例子描述同一流程。下面改用有效 JSON，补上明确字段；真正的价格、权限和库存仍由服务端校验，不能因为客户端提交了某个值就信任它。"
+      "请求正文必须是合法 JSON；成功响应的 Location 让客户端下次能 GET 到新订单。",
+      "`POST /orders` 的意思是“往订单集合里新建一个订单”。订单内容放在请求**正文**（body）里，请求的 Content-Type 告诉服务器正文是什么格式，服务器才知道怎么读。创建成功后，服务器回 **201 Created**（“已创建”），并在 **Location** 响应头里给出新订单的地址，比如 `/orders/42`。Location 不是格式说明，也不会让浏览器像 302 重定向那样自动跳过去，它只是告诉客户端“新东西在这里”。",
+      "课件分别用 XML 和 JSON 演示了同一个流程。下面改用合法的 JSON，并写清楚字段。要记住：价格、库存、用户有没有权限下单，都必须由服务器检查，不能因为客户端在请求里写了什么就照单全收。"
     ],
     "takeaways": [
-      "请求 Content-Type 管输入格式；201 / Location 管创建结果。"
+      "请求的 Content-Type 说明“我发的正文是什么格式”；201 + Location 说明“创建好了，在这里”。"
     ]
   },
   {
@@ -289,24 +289,24 @@
     "title": "方法与复杂参数",
     "section": "HTTP 方法：动作、安全性与幂等性",
     "priority": "core",
-    "summary": "区分 GET、POST、PUT、PATCH、DELETE、HEAD、OPTIONS；safe 与幂等也要分别判断。",
+    "summary": "分清 GET、POST、PUT、PATCH、DELETE、HEAD、OPTIONS；safe 和幂等要分别判断。",
     "explanation": [
-      "区分 GET、POST、PUT、PATCH、DELETE、HEAD、OPTIONS；safe 与幂等也要分别判断。",
-      "先问要读、创建、整体替换、局部修改还是删除，再选方法。safe 表示请求语义是读取，不要求服务器绝对不记日志；idempotent 表示重复同一请求的预期资源效果与做一次相同，不要求响应文本或状态码每次相同。",
-      "DELETE /books/7 第一次删掉资源、第二次返回不存在，仍可幂等。POST /orders 重试却可能创建两笔订单。PATCH 取决于操作：“价格设为 20”可以幂等，“价格加 1”通常不幂等；不要把 PATCH 与 PUT 都简单记成任意更新。"
+      "分清 GET、POST、PUT、PATCH、DELETE、HEAD、OPTIONS；safe 和幂等要分别判断。",
+      "先想清楚要做哪种动作，再选方法：读取用 GET，新建用 POST，整体替换用 PUT，改一部分用 PATCH，删除用 DELETE。判断方法还有两个性质。**safe（安全）**：这个请求的含义只是读，不打算改服务器上的数据；服务器顺手记一条访问日志不算违反。**idempotent（幂等）**：同一个请求发一次和连发多次，对资源造成的最终效果一样；每次的响应内容或状态码可以不同。",
+      "为什么在乎幂等？网络不稳时，客户端没收到回复，常常会自动重发。幂等的请求重发不会出事，不幂等的就可能出问题。`DELETE /books/7`：第一次删掉了，第二次返回“不存在”，但两次之后的结果都是“书不存在”，所以幂等。`POST /orders` 重发一次可能多出一笔订单，不幂等。PATCH 要看具体操作：“把价格设为 20”重复几次都是 20，幂等；“价格加 1”每次都变，不幂等。所以不能简单地说 PUT、PATCH 都是“更新”。"
     ],
     "takeaways": [
-      "safe 方法也应幂等；幂等方法不一定 safe。",
-      "重试是否会重复创建，是判断方法语义的好例子。"
+      "safe 的方法一定幂等；幂等的方法不一定 safe（如 PUT、DELETE）。",
+      "判断幂等就问：重发一次会不会多造成一次效果。"
     ],
     "example": {
       "lang": "text",
       "code": "初始：/books/7 的 price = 10\nPUT 同一完整表示 {\"id\":7,\"title\":\"Web\",\"price\":20} 两次 → 20\nPATCH 操作「price 增加 1」两次 → 12\nDELETE /books/7 两次 → 资源仍不存在（响应可不同）",
-      "explanation": "三个实验各自从初始状态开始。PUT 重复相同替换保持结果；增量 PATCH 每次都有新效果；DELETE 的幂等性看最终资源状态。"
+      "explanation": "三个实验各自从初始状态开始。PUT 每次都把书整体替换成同样的内容，做几次都是 20。“加 1”的 PATCH 每做一次就多加一次，10 → 11 → 12。DELETE 第二次虽然可能返回 404，但资源的最终状态和删一次一样，所以是幂等的。"
     },
     "question": {
       "prompt": "DELETE 第一次返回 204，第二次返回 404，是否因此不幂等？",
-      "answer": "不是。幂等比较预期资源效果，不要求响应一致；两次之后资源都不存在。"
+      "answer": "不是。幂等看的是对资源的最终效果，不看响应是否相同。删一次和删两次，结果都是这本书不存在。"
     },
     "links": [
       {
@@ -324,14 +324,14 @@
     "title": "Postman 请求检查",
     "section": "API 调试工具：会配置请求即可",
     "priority": "skim",
-    "summary": "会设置方法、地址、headers 和正文即可，套餐功能与配额不作为核心考点。",
+    "summary": "会设置方法、网址、请求头和正文就够了，套餐和配额不是考点。",
     "explanation": [
-      "会设置方法、地址、headers 和正文即可，套餐功能与配额不作为核心考点。",
-      "Postman、Hoppscotch、Apidog 的截图展示同类工作：选方法、填 URL、设置 headers/body，发请求后检查状态、响应头和正文。课程重点是读懂 HTTP，不是记各工具套餐或按钮坐标。",
-      "例如测试 POST /orders 时，确认 Content-Type:application/json、body 是有效 JSON，再核对 201 与 Location；仅看到一个漂亮的 JSON 窗口，不代表响应状态正确。"
+      "会设置方法、网址、请求头和正文就够了，套餐和配额不是考点。",
+      "Postman、Hoppscotch、Apidog 的截图展示的是同一件事：选方法、填网址、设置请求头和正文，发出请求后查看状态码、响应头和正文。课程重点是读懂 HTTP，不是记工具的价格或按钮位置。",
+      "比如测试 POST /orders：先确认请求头 Content-Type 是 application/json、正文是合法 JSON，再检查返回的是不是 201、有没有 Location。响应窗口里显示了一段漂亮的 JSON，不代表状态码就是对的。"
     ],
     "takeaways": [
-      "工具是观察请求的入口；HTTP 方法与内容仍由你配置。"
+      "工具只是用来观察请求的窗口；方法、头、正文要你自己配对。"
     ]
   },
   {
@@ -339,14 +339,14 @@
     "title": "Hoppscotch 请求检查",
     "section": "API 调试工具：会配置请求即可",
     "priority": "skim",
-    "summary": "工具换了，仍然要对照同一套 HTTP 请求与响应字段，不靠界面名称推断结果。",
+    "summary": "工具换了，看的还是同一套 HTTP 请求和响应字段，不能凭界面名称推断结果。",
     "explanation": [
-      "工具换了，仍然要对照同一套 HTTP 请求与响应字段，不靠界面名称推断结果。",
-      "Postman、Hoppscotch、Apidog 的截图展示同类工作：选方法、填 URL、设置 headers/body，发请求后检查状态、响应头和正文。课程重点是读懂 HTTP，不是记各工具套餐或按钮坐标。",
-      "例如测试 POST /orders 时，确认 Content-Type:application/json、body 是有效 JSON，再核对 201 与 Location；仅看到一个漂亮的 JSON 窗口，不代表响应状态正确。"
+      "工具换了，看的还是同一套 HTTP 请求和响应字段，不能凭界面名称推断结果。",
+      "Postman、Hoppscotch、Apidog 的截图展示的是同一件事：选方法、填网址、设置请求头和正文，发出请求后查看状态码、响应头和正文。课程重点是读懂 HTTP，不是记工具的价格或按钮位置。",
+      "比如测试 POST /orders：先确认请求头 Content-Type 是 application/json、正文是合法 JSON，再检查返回的是不是 201、有没有 Location。响应窗口里显示了一段漂亮的 JSON，不代表状态码就是对的。"
     ],
     "takeaways": [
-      "工具是观察请求的入口；HTTP 方法与内容仍由你配置。"
+      "工具只是用来观察请求的窗口；方法、头、正文要你自己配对。"
     ]
   },
   {
@@ -354,14 +354,14 @@
     "title": "Apidog 请求检查",
     "section": "API 调试工具：会配置请求即可",
     "priority": "skim",
-    "summary": "调试窗口只是载体；状态码正确、正文类型正确和业务数据正确是三项独立检查。",
+    "summary": "调试窗口只是载体；状态码对不对、正文格式对不对、业务数据对不对要分三步检查。",
     "explanation": [
-      "调试窗口只是载体；状态码正确、正文类型正确和业务数据正确是三项独立检查。",
-      "Postman、Hoppscotch、Apidog 的截图展示同类工作：选方法、填 URL、设置 headers/body，发请求后检查状态、响应头和正文。课程重点是读懂 HTTP，不是记各工具套餐或按钮坐标。",
-      "例如测试 POST /orders 时，确认 Content-Type:application/json、body 是有效 JSON，再核对 201 与 Location；仅看到一个漂亮的 JSON 窗口，不代表响应状态正确。"
+      "调试窗口只是载体；状态码对不对、正文格式对不对、业务数据对不对要分三步检查。",
+      "Postman、Hoppscotch、Apidog 的截图展示的是同一件事：选方法、填网址、设置请求头和正文，发出请求后查看状态码、响应头和正文。课程重点是读懂 HTTP，不是记工具的价格或按钮位置。",
+      "比如测试 POST /orders：先确认请求头 Content-Type 是 application/json、正文是合法 JSON，再检查返回的是不是 201、有没有 Location。响应窗口里显示了一段漂亮的 JSON，不代表状态码就是对的。"
     ],
     "takeaways": [
-      "工具是观察请求的入口；HTTP 方法与内容仍由你配置。"
+      "工具只是用来观察请求的窗口；方法、头、正文要你自己配对。"
     ]
   },
   {
@@ -369,16 +369,16 @@
     "title": "响应格式的边界",
     "section": "同一资源可以返回 HTML、XML 或 JSON",
     "priority": "core",
-    "summary": "JSON、XML、CSV、HTML 都可作为表示；不要把“REST 不能返回 HTML”当成协议规则。",
+    "summary": "JSON、XML、CSV、HTML 都可以作为表示；“REST 不能返回 HTML”不是协议规定。",
     "explanation": [
-      "JSON、XML、CSV、HTML 都可作为表示；不要把“REST 不能返回 HTML”当成协议规则。",
-      "课件用同一套图书操作对照 HTML、XML、JSON。表示格式会变化，资源“书 7”仍然是同一个概念。Accept 描述客户端希望收到的类型；Content-Type 描述这条消息实际使用的类型。",
-      "第 20 页称 HTML 不适合作为 REST 响应，不能把它记成协议禁令：第 11 页已经展示 HTML 与链接的 REST 交互，REST 也不限定只能 JSON。第 14 页的 text/json 应改为常用的 application/json；JSON 的引号、逗号和数组结构仍须合法。",
-      "表示中的链接给客户端下一步可做的动作，例如书详情里给出订购链接。统一接口不只是把函数名换成 URL；还涉及可识别的资源、自描述消息与通过表示驱动交互。"
+      "JSON、XML、CSV、HTML 都可以作为表示；“REST 不能返回 HTML”不是协议规定。",
+      "课件用同一套图书操作，分别展示 HTML、XML、JSON 三种表示。格式变了，资源“7 号书”还是同一个。客户端和服务器靠两个请求 / 响应头来商量格式：**Accept** 写在请求里，表示“我希望收到哪些格式”；**Content-Type** 写在消息上，说明“这条消息的正文实际是什么格式”。请求带正文时，请求的 Content-Type 说明请求正文的格式；响应的 Content-Type 说明响应正文的格式。服务器给不出客户端想要的格式时，可以回 406 Not Acceptable。",
+      "第 20 页说 HTML 不适合作 REST 的响应，这不是协议规定：第 11 页就展示了用 HTML 和链接完成的 REST 交互，REST 也从没规定必须用 JSON。第 14 页写的 `text/json` 应该改成标准的 `application/json`；JSON 里的引号、逗号、数组也必须合法。",
+      "表示里还可以带**链接**，告诉客户端下一步能做什么，比如书的详情里给出“下单”的地址，客户端顺着链接走，不用自己拼网址。REST 说的**统一接口**不只是“把函数名换成网址”，还包括：每个资源有可识别的地址，每条消息自己说明自己（比如带 Content-Type），以及通过表示里的链接推动下一步交互。"
     ],
     "takeaways": [
-      "先读 Content-Type，再决定怎样解析 body。",
-      "HTML 可以是资源表示；JSON 格式本身也不能证明 REST。"
+      "Accept：我想要什么格式。Content-Type：这条消息实际是什么格式。先看 Content-Type 再决定怎么解析。",
+      "HTML 也可以是资源的表示；用了 JSON 也不能证明就是 REST。"
     ]
   },
   {
@@ -386,23 +386,25 @@
     "title": "Flickr 接口案例",
     "section": "读懂 Flickr 示例：JSONP 不是 JSON",
     "priority": "core",
-    "summary": "按实际请求和响应理解接口，不使用课件里的示例 key，也不从服务品牌推断完整 REST 约束。",
+    "summary": "按实际的请求和响应来理解接口；不要用课件里的示例 key，也不能凭品牌断定它完全符合 REST。",
     "explanation": [
-      "按实际请求和响应理解接口，不使用课件里的示例 key，也不从服务品牌推断完整 REST 约束。",
-      "课件第 23–24 页虽然标题写 JSON，实际正文带 jsonFlickrApi(...) 包装：这是 JSONP，即一段函数调用形式的 JavaScript。JSON.parse 只接受 JSON 文本，不能直接解析这一整段调用。URL 写 format=json 也不能替代检查实际响应。",
-      "把示例里的数据对象单独看：photos 是分页容器，photo 才是照片数组，page / pages / perpage / total 描述分页。不要对外层对象直接调用 map；更不要为了解析不可信响应而 eval。下面只用本地数据练习结构读取，不访问旧课件里的服务或 key。"
+      "按实际的请求和响应来理解接口；不要用课件里的示例 key，也不能凭品牌断定它完全符合 REST。",
+      "先说 **JSONP** 是怎么来的。早年浏览器不允许页面用 JS 读取别的网站的响应，但 `<script src=\"别的网站\">` 标签加载跨站脚本是允许的。于是一些服务把数据包在一个函数调用里返回，比如 `jsonFlickrApi({...数据...})`；页面先定义好 jsonFlickrApi 这个函数，再用 script 标签加载，数据就作为参数传进函数里了。所以 JSONP 的响应其实是一段 JavaScript 代码，不是 JSON。",
+      "课件第 23–24 页标题写着 JSON，正文却带着 `jsonFlickrApi(...)` 包装，这就是 JSONP。`JSON.parse` 只接受纯 JSON 文本，遇到前面的函数名就报语法错误；网址里写了 `format=json` 也说明不了实际返回的是什么，要看响应本身。更不能用 `eval` 去执行不可信的响应，那等于让对方在你的页面里运行任意代码。现在跨站读数据应使用 CORS。",
+      "把包装去掉，看里面的数据结构：`photos` 是一个装分页信息的对象，里面的 page、pages、perpage、total 分别是当前第几页、总页数、每页几张、总共几张；`photos.photo` 才是照片数组。对外层的 photos 对象直接调用 map 会报错，因为它不是数组。下面只用本地数据练习，不访问课件里的旧服务和 key。"
     ],
     "takeaways": [
-      "先辨认是否有回调包装，再定位真正的数组。"
+      "先看响应有没有函数名包装，再沿着字段找到真正的数组。",
+      "JSONP 是可执行的 JS，不是 JSON；不要用 eval 处理不可信响应。"
     ],
     "example": {
       "lang": "js",
       "code": "const raw = '{\"photos\":{\"page\":1,\"pages\":10,\"photo\":[{\"id\":\"7\",\"title\":\"Sun\"},{\"id\":\"8\",\"title\":\"Moon\"}]}}';\nconst data = JSON.parse(raw);\nconsole.log(data.photos.photo.map(item => item.title)); // [\"Sun\", \"Moon\"]\nconst jsonp = `jsonFlickrApi(${raw})`;\ntry { JSON.parse(jsonp); } catch (error) {\n  console.log(error.name); // SyntaxError\n}",
-      "explanation": "第一段是合法 JSON，所以得到对象和标题数组；加上函数名后就成了 JavaScript 调用语法。该错误与是否跨域无关，是数据语法不匹配。"
+      "explanation": "raw 是合法 JSON，解析成对象后，沿 data.photos.photo 找到数组，map 取出每张照片的标题。jsonp 前面多了函数名和括号，变成了 JS 的函数调用语法，JSON.parse 看到第一个字母 j 就报 SyntaxError。这和跨域没有关系，纯粹是格式不对。"
     },
     "question": {
       "prompt": "JSON.parse(\"jsonFlickrApi({\"photos\":{}})\") 为什么失败？",
-      "answer": "整段是函数调用语法，不是 JSON。JSONP 的回调包装不能直接交给 JSON.parse；应按接口提供的纯 JSON 方式请求，或使用契约规定的处理方式。"
+      "answer": "整段文字是一个 JS 函数调用，不是 JSON。JSON 只能以对象、数组、字符串、数字等开头，不能以函数名开头。应该请求接口提供的纯 JSON 格式，或按接口约定的方式处理。"
     }
   },
   {
@@ -410,14 +412,16 @@
     "title": "Flickr 网站截图",
     "section": "读懂 Flickr 示例：JSONP 不是 JSON",
     "priority": "core",
-    "summary": "这页提供照片服务的应用背景；复习重点在相邻页面的请求和响应数据结构。",
+    "summary": "这页只是照片服务的背景；重点在后面几页的请求和响应数据结构。",
     "explanation": [
-      "这页提供照片服务的应用背景；复习重点在相邻页面的请求和响应数据结构。",
-      "课件第 23–24 页虽然标题写 JSON，实际正文带 jsonFlickrApi(...) 包装：这是 JSONP，即一段函数调用形式的 JavaScript。JSON.parse 只接受 JSON 文本，不能直接解析这一整段调用。URL 写 format=json 也不能替代检查实际响应。",
-      "把示例里的数据对象单独看：photos 是分页容器，photo 才是照片数组，page / pages / perpage / total 描述分页。不要对外层对象直接调用 map；更不要为了解析不可信响应而 eval。下面只用本地数据练习结构读取，不访问旧课件里的服务或 key。"
+      "这页只是照片服务的背景；重点在后面几页的请求和响应数据结构。",
+      "先说 **JSONP** 是怎么来的。早年浏览器不允许页面用 JS 读取别的网站的响应，但 `<script src=\"别的网站\">` 标签加载跨站脚本是允许的。于是一些服务把数据包在一个函数调用里返回，比如 `jsonFlickrApi({...数据...})`；页面先定义好 jsonFlickrApi 这个函数，再用 script 标签加载，数据就作为参数传进函数里了。所以 JSONP 的响应其实是一段 JavaScript 代码，不是 JSON。",
+      "课件第 23–24 页标题写着 JSON，正文却带着 `jsonFlickrApi(...)` 包装，这就是 JSONP。`JSON.parse` 只接受纯 JSON 文本，遇到前面的函数名就报语法错误；网址里写了 `format=json` 也说明不了实际返回的是什么，要看响应本身。更不能用 `eval` 去执行不可信的响应，那等于让对方在你的页面里运行任意代码。现在跨站读数据应使用 CORS。",
+      "把包装去掉，看里面的数据结构：`photos` 是一个装分页信息的对象，里面的 page、pages、perpage、total 分别是当前第几页、总页数、每页几张、总共几张；`photos.photo` 才是照片数组。对外层的 photos 对象直接调用 map 会报错，因为它不是数组。下面只用本地数据练习，不访问课件里的旧服务和 key。"
     ],
     "takeaways": [
-      "先辨认是否有回调包装，再定位真正的数组。"
+      "先看响应有没有函数名包装，再沿着字段找到真正的数组。",
+      "JSONP 是可执行的 JS，不是 JSON；不要用 eval 处理不可信响应。"
     ]
   },
   {
@@ -425,14 +429,16 @@
     "title": "JSONP 响应文本",
     "section": "读懂 Flickr 示例：JSONP 不是 JSON",
     "priority": "core",
-    "summary": "jsonFlickrApi(...) 是 JavaScript 回调调用，不能把整段直接交给 JSON.parse。",
+    "summary": "jsonFlickrApi(...) 是一段 JS 函数调用，不能整段交给 JSON.parse。",
     "explanation": [
-      "jsonFlickrApi(...) 是 JavaScript 回调调用，不能把整段直接交给 JSON.parse。",
-      "课件第 23–24 页虽然标题写 JSON，实际正文带 jsonFlickrApi(...) 包装：这是 JSONP，即一段函数调用形式的 JavaScript。JSON.parse 只接受 JSON 文本，不能直接解析这一整段调用。URL 写 format=json 也不能替代检查实际响应。",
-      "把示例里的数据对象单独看：photos 是分页容器，photo 才是照片数组，page / pages / perpage / total 描述分页。不要对外层对象直接调用 map；更不要为了解析不可信响应而 eval。下面只用本地数据练习结构读取，不访问旧课件里的服务或 key。"
+      "jsonFlickrApi(...) 是一段 JS 函数调用，不能整段交给 JSON.parse。",
+      "先说 **JSONP** 是怎么来的。早年浏览器不允许页面用 JS 读取别的网站的响应，但 `<script src=\"别的网站\">` 标签加载跨站脚本是允许的。于是一些服务把数据包在一个函数调用里返回，比如 `jsonFlickrApi({...数据...})`；页面先定义好 jsonFlickrApi 这个函数，再用 script 标签加载，数据就作为参数传进函数里了。所以 JSONP 的响应其实是一段 JavaScript 代码，不是 JSON。",
+      "课件第 23–24 页标题写着 JSON，正文却带着 `jsonFlickrApi(...)` 包装，这就是 JSONP。`JSON.parse` 只接受纯 JSON 文本，遇到前面的函数名就报语法错误；网址里写了 `format=json` 也说明不了实际返回的是什么，要看响应本身。更不能用 `eval` 去执行不可信的响应，那等于让对方在你的页面里运行任意代码。现在跨站读数据应使用 CORS。",
+      "把包装去掉，看里面的数据结构：`photos` 是一个装分页信息的对象，里面的 page、pages、perpage、total 分别是当前第几页、总页数、每页几张、总共几张；`photos.photo` 才是照片数组。对外层的 photos 对象直接调用 map 会报错，因为它不是数组。下面只用本地数据练习，不访问课件里的旧服务和 key。"
     ],
     "takeaways": [
-      "先辨认是否有回调包装，再定位真正的数组。"
+      "先看响应有没有函数名包装，再沿着字段找到真正的数组。",
+      "JSONP 是可执行的 JS，不是 JSON；不要用 eval 处理不可信响应。"
     ]
   },
   {
@@ -440,14 +446,16 @@
     "title": "分页对象与照片数组",
     "section": "读懂 Flickr 示例：JSONP 不是 JSON",
     "priority": "core",
-    "summary": "photos 包含分页元信息，photos.photo 才是要逐项遍历的数组。",
+    "summary": "photos 里装的是分页信息，photos.photo 才是要逐项遍历的照片数组。",
     "explanation": [
-      "photos 包含分页元信息，photos.photo 才是要逐项遍历的数组。",
-      "课件第 23–24 页虽然标题写 JSON，实际正文带 jsonFlickrApi(...) 包装：这是 JSONP，即一段函数调用形式的 JavaScript。JSON.parse 只接受 JSON 文本，不能直接解析这一整段调用。URL 写 format=json 也不能替代检查实际响应。",
-      "把示例里的数据对象单独看：photos 是分页容器，photo 才是照片数组，page / pages / perpage / total 描述分页。不要对外层对象直接调用 map；更不要为了解析不可信响应而 eval。下面只用本地数据练习结构读取，不访问旧课件里的服务或 key。"
+      "photos 里装的是分页信息，photos.photo 才是要逐项遍历的照片数组。",
+      "先说 **JSONP** 是怎么来的。早年浏览器不允许页面用 JS 读取别的网站的响应，但 `<script src=\"别的网站\">` 标签加载跨站脚本是允许的。于是一些服务把数据包在一个函数调用里返回，比如 `jsonFlickrApi({...数据...})`；页面先定义好 jsonFlickrApi 这个函数，再用 script 标签加载，数据就作为参数传进函数里了。所以 JSONP 的响应其实是一段 JavaScript 代码，不是 JSON。",
+      "课件第 23–24 页标题写着 JSON，正文却带着 `jsonFlickrApi(...)` 包装，这就是 JSONP。`JSON.parse` 只接受纯 JSON 文本，遇到前面的函数名就报语法错误；网址里写了 `format=json` 也说明不了实际返回的是什么，要看响应本身。更不能用 `eval` 去执行不可信的响应，那等于让对方在你的页面里运行任意代码。现在跨站读数据应使用 CORS。",
+      "把包装去掉，看里面的数据结构：`photos` 是一个装分页信息的对象，里面的 page、pages、perpage、total 分别是当前第几页、总页数、每页几张、总共几张；`photos.photo` 才是照片数组。对外层的 photos 对象直接调用 map 会报错，因为它不是数组。下面只用本地数据练习，不访问课件里的旧服务和 key。"
     ],
     "takeaways": [
-      "先辨认是否有回调包装，再定位真正的数组。"
+      "先看响应有没有函数名包装，再沿着字段找到真正的数组。",
+      "JSONP 是可执行的 JS，不是 JSON；不要用 eval 处理不可信响应。"
     ]
   },
   {
@@ -455,23 +463,23 @@
     "title": "地图查询的输入",
     "section": "地图与商品案例：读请求和数据结构",
     "priority": "core",
-    "summary": "地理编码与反向地理编码输入不同；地址和坐标参数应遵守具体接口约定并正确编码。",
+    "summary": "地址查坐标和坐标查地址输入不同；参数要按接口约定填写，并正确编码。",
     "explanation": [
-      "地理编码与反向地理编码输入不同；地址和坐标参数应遵守具体接口约定并正确编码。",
-      "地图例子区分地址查坐标（geocoding）、坐标查地址（reverse geocoding）及其它资源查询。掌握“输入参数 → 服务处理 → 结构化响应”，不用背旧服务 URL、产品 key 或固定参数列表；实际接入时另查当时接口契约。",
-      "第 29 页的数据流把客户端、消息处理层和数据层分开，第 30 页展示商品相关实体关系。XML/HTTP 只是消息格式与传输组合，图上的标签不能证明它满足 REST 全部约束。响应字段要按层级读取，不能把实体 ID 与展示名称混淆。"
+      "地址查坐标和坐标查地址输入不同；参数要按接口约定填写，并正确编码。",
+      "地图例子里有两种方向相反的查询：**地理编码**（geocoding）是输入地址、得到经纬度坐标；**反向地理编码**是输入坐标、得到地址。不管哪个服务，读接口都按同一个顺序：输入哪些参数 → 服务做什么 → 返回什么结构的数据。旧服务的网址、key、完整参数列表不用背，真正接入时查当时的接口文档。",
+      "第 29 页的数据流图把系统分成三层：客户端、处理请求消息的中间层、存数据的数据层。第 30 页是商品相关数据之间的关系图（哪个实体通过哪个 ID 关联哪个实体）。图上写着 XML/HTTP，只说明用什么格式、走什么协议，不能证明它满足 REST 的全部约束。读响应时要沿着层级一层层找字段，不要把实体的 ID 和显示用的名称搞混。"
     ],
     "takeaways": [
-      "接口参数与字段来自契约，不从服务商名称推断。"
+      "参数和字段的含义以接口文档为准，不能凭服务商名字或字段名猜。"
     ],
     "example": {
       "lang": "js",
       "code": "const response = {\n  resources: [{ name: 'Campus', point: { coordinates: [34.02, -118.29] } }]\n};\n// 本例明确约定 coordinates 顺序为 [latitude, longitude]。\nconst place = response.resources[0];\nconst [lat, lon] = place.point.coordinates;\nconsole.log(`${place.name}: lat=${lat}, lon=${lon}`);\n// Campus: lat=34.02, lon=-118.29",
-      "explanation": "这是便于练习的本地响应结构，不声称与任何服务的当前字段完全相同。其它接口可能规定 [longitude, latitude]，读取前必须确认顺序。"
+      "explanation": "沿着 resources[0] → point → coordinates 一层层取到坐标数组，再用解构 `[lat, lon]` 拿出前两项。这是为了练习自己编的响应结构，不代表任何服务现在的真实字段。有些格式（如 GeoJSON）规定的顺序是 [经度, 纬度]，正好相反，读之前必须看文档。"
     },
     "question": {
       "prompt": "看到 coordinates:[34.02,-118.29]，能否只凭数组名称确定第一项是纬度？",
-      "answer": "不能。要看接口契约；本例特意声明 [latitude, longitude]，另一些格式会用相反顺序。"
+      "answer": "不能。字段名 coordinates 只说明这是坐标，没说明顺序。本例是事先声明了 [纬度, 经度]；另一些格式用相反的顺序，必须看接口文档。"
     }
   },
   {
@@ -479,14 +487,14 @@
     "title": "地图响应约定",
     "section": "地图与商品案例：读请求和数据结构",
     "priority": "core",
-    "summary": "格式参数和回调参数可能改变返回方式；最终应核对真实 Content-Type 与正文结构。",
+    "summary": "格式参数和回调参数可能改变返回形式；最后要核对实际的 Content-Type 和正文结构。",
     "explanation": [
-      "格式参数和回调参数可能改变返回方式；最终应核对真实 Content-Type 与正文结构。",
-      "地图例子区分地址查坐标（geocoding）、坐标查地址（reverse geocoding）及其它资源查询。掌握“输入参数 → 服务处理 → 结构化响应”，不用背旧服务 URL、产品 key 或固定参数列表；实际接入时另查当时接口契约。",
-      "第 29 页的数据流把客户端、消息处理层和数据层分开，第 30 页展示商品相关实体关系。XML/HTTP 只是消息格式与传输组合，图上的标签不能证明它满足 REST 全部约束。响应字段要按层级读取，不能把实体 ID 与展示名称混淆。"
+      "格式参数和回调参数可能改变返回形式；最后要核对实际的 Content-Type 和正文结构。",
+      "地图例子里有两种方向相反的查询：**地理编码**（geocoding）是输入地址、得到经纬度坐标；**反向地理编码**是输入坐标、得到地址。不管哪个服务，读接口都按同一个顺序：输入哪些参数 → 服务做什么 → 返回什么结构的数据。旧服务的网址、key、完整参数列表不用背，真正接入时查当时的接口文档。",
+      "第 29 页的数据流图把系统分成三层：客户端、处理请求消息的中间层、存数据的数据层。第 30 页是商品相关数据之间的关系图（哪个实体通过哪个 ID 关联哪个实体）。图上写着 XML/HTTP，只说明用什么格式、走什么协议，不能证明它满足 REST 的全部约束。读响应时要沿着层级一层层找字段，不要把实体的 ID 和显示用的名称搞混。"
     ],
     "takeaways": [
-      "接口参数与字段来自契约，不从服务商名称推断。"
+      "参数和字段的含义以接口文档为准，不能凭服务商名字或字段名猜。"
     ]
   },
   {
@@ -494,14 +502,14 @@
     "title": "AWS 服务与价格示例",
     "section": "云平台、目录与产品配额：背景阅读",
     "priority": "skim",
-    "summary": "计算服务、实例与收费方式用于说明云能力；旧价格和机型不用记，也不视作当前报价。",
+    "summary": "计算服务、机型和收费方式用来说明云的能力；旧价格和机型不用记，也不是现在的报价。",
     "explanation": [
-      "计算服务、实例与收费方式用于说明云能力；旧价格和机型不用记，也不视作当前报价。",
-      "这些页展示计算托管、存储、内容交付、商品 API、搜索与云同步等应用。云平台提供运行或服务能力，SDK 让程序调用服务，REST 描述接口设计；三者不互相替代。“无需自己维护服务器”也不等于没有服务器在执行。",
-      "App Engine 的旧配额、EC2 的示例价格、支持语言/操作系统与产品目录会变化，不作为背诵清单，也不当成当前服务承诺。第 34 页的可编程搜索重在理解把外部能力集成到自己页面。"
+      "计算服务、机型和收费方式用来说明云的能力；旧价格和机型不用记，也不是现在的报价。",
+      "这些页展示云上的各种服务：运行程序的计算服务、存储、内容分发、商品 API、搜索、云同步。要分清三件事：云平台提供运行环境和各种服务；SDK 让你的程序调用这些服务；REST 是设计接口的一种风格。三者不能互相替代。“不用自己维护服务器”也不代表没有服务器，只是服务器由云厂商管理。",
+      "App Engine 的旧配额、EC2 的示例价格、支持的语言和操作系统、产品目录都会变，不用背，也不能当成现在的服务承诺。第 34 页的可编程搜索，重点是理解“把外部服务的能力嵌进自己的页面”。"
     ],
     "takeaways": [
-      "保留“托管应用”和“调用 API”的区别，跳过产品榜单、价格和历史版本。"
+      "记住“把程序托管在云上”和“调用云服务的 API”是两回事，产品列表、价格、旧版本都跳过。"
     ]
   },
   {
@@ -509,14 +517,14 @@
     "title": "商品服务的调用者",
     "section": "云平台、目录与产品配额：背景阅读",
     "priority": "skim",
-    "summary": "联盟站点、商家和开发者说明不同 API 消费者，产品名称与旧参与流程只作背景。",
+    "summary": "联盟网站、商家和开发者是不同的 API 使用者；产品名称和旧申请流程只是背景。",
     "explanation": [
-      "联盟站点、商家和开发者说明不同 API 消费者，产品名称与旧参与流程只作背景。",
-      "这些页展示计算托管、存储、内容交付、商品 API、搜索与云同步等应用。云平台提供运行或服务能力，SDK 让程序调用服务，REST 描述接口设计；三者不互相替代。“无需自己维护服务器”也不等于没有服务器在执行。",
-      "App Engine 的旧配额、EC2 的示例价格、支持语言/操作系统与产品目录会变化，不作为背诵清单，也不当成当前服务承诺。第 34 页的可编程搜索重在理解把外部能力集成到自己页面。"
+      "联盟网站、商家和开发者是不同的 API 使用者；产品名称和旧申请流程只是背景。",
+      "这些页展示云上的各种服务：运行程序的计算服务、存储、内容分发、商品 API、搜索、云同步。要分清三件事：云平台提供运行环境和各种服务；SDK 让你的程序调用这些服务；REST 是设计接口的一种风格。三者不能互相替代。“不用自己维护服务器”也不代表没有服务器，只是服务器由云厂商管理。",
+      "App Engine 的旧配额、EC2 的示例价格、支持的语言和操作系统、产品目录都会变，不用背，也不能当成现在的服务承诺。第 34 页的可编程搜索，重点是理解“把外部服务的能力嵌进自己的页面”。"
     ],
     "takeaways": [
-      "保留“托管应用”和“调用 API”的区别，跳过产品榜单、价格和历史版本。"
+      "记住“把程序托管在云上”和“调用云服务的 API”是两回事，产品列表、价格、旧版本都跳过。"
     ]
   },
   {
@@ -524,14 +532,14 @@
     "title": "商品服务数据流",
     "section": "地图与商品案例：读请求和数据结构",
     "priority": "core",
-    "summary": "分清客户端、消息处理与数据存储；XML 加 HTTP 不自动等于完全遵守 REST。",
+    "summary": "分清客户端、处理消息的中间层和数据存储层；用 XML 加 HTTP 不代表完全遵守 REST。",
     "explanation": [
-      "分清客户端、消息处理与数据存储；XML 加 HTTP 不自动等于完全遵守 REST。",
-      "地图例子区分地址查坐标（geocoding）、坐标查地址（reverse geocoding）及其它资源查询。掌握“输入参数 → 服务处理 → 结构化响应”，不用背旧服务 URL、产品 key 或固定参数列表；实际接入时另查当时接口契约。",
-      "第 29 页的数据流把客户端、消息处理层和数据层分开，第 30 页展示商品相关实体关系。XML/HTTP 只是消息格式与传输组合，图上的标签不能证明它满足 REST 全部约束。响应字段要按层级读取，不能把实体 ID 与展示名称混淆。"
+      "分清客户端、处理消息的中间层和数据存储层；用 XML 加 HTTP 不代表完全遵守 REST。",
+      "地图例子里有两种方向相反的查询：**地理编码**（geocoding）是输入地址、得到经纬度坐标；**反向地理编码**是输入坐标、得到地址。不管哪个服务，读接口都按同一个顺序：输入哪些参数 → 服务做什么 → 返回什么结构的数据。旧服务的网址、key、完整参数列表不用背，真正接入时查当时的接口文档。",
+      "第 29 页的数据流图把系统分成三层：客户端、处理请求消息的中间层、存数据的数据层。第 30 页是商品相关数据之间的关系图（哪个实体通过哪个 ID 关联哪个实体）。图上写着 XML/HTTP，只说明用什么格式、走什么协议，不能证明它满足 REST 的全部约束。读响应时要沿着层级一层层找字段，不要把实体的 ID 和显示用的名称搞混。"
     ],
     "takeaways": [
-      "接口参数与字段来自契约，不从服务商名称推断。"
+      "参数和字段的含义以接口文档为准，不能凭服务商名字或字段名猜。"
     ]
   },
   {
@@ -539,14 +547,14 @@
     "title": "商品数据模型",
     "section": "地图与商品案例：读请求和数据结构",
     "priority": "core",
-    "summary": "实体之间有 ID 与关联，读取嵌套响应先沿正确字段路径定位，不用背完整商品字段树。",
+    "summary": "实体之间通过 ID 关联；读嵌套响应时沿正确的字段路径找，完整字段树不用背。",
     "explanation": [
-      "实体之间有 ID 与关联，读取嵌套响应先沿正确字段路径定位，不用背完整商品字段树。",
-      "地图例子区分地址查坐标（geocoding）、坐标查地址（reverse geocoding）及其它资源查询。掌握“输入参数 → 服务处理 → 结构化响应”，不用背旧服务 URL、产品 key 或固定参数列表；实际接入时另查当时接口契约。",
-      "第 29 页的数据流把客户端、消息处理层和数据层分开，第 30 页展示商品相关实体关系。XML/HTTP 只是消息格式与传输组合，图上的标签不能证明它满足 REST 全部约束。响应字段要按层级读取，不能把实体 ID 与展示名称混淆。"
+      "实体之间通过 ID 关联；读嵌套响应时沿正确的字段路径找，完整字段树不用背。",
+      "地图例子里有两种方向相反的查询：**地理编码**（geocoding）是输入地址、得到经纬度坐标；**反向地理编码**是输入坐标、得到地址。不管哪个服务，读接口都按同一个顺序：输入哪些参数 → 服务做什么 → 返回什么结构的数据。旧服务的网址、key、完整参数列表不用背，真正接入时查当时的接口文档。",
+      "第 29 页的数据流图把系统分成三层：客户端、处理请求消息的中间层、存数据的数据层。第 30 页是商品相关数据之间的关系图（哪个实体通过哪个 ID 关联哪个实体）。图上写着 XML/HTTP，只说明用什么格式、走什么协议，不能证明它满足 REST 的全部约束。读响应时要沿着层级一层层找字段，不要把实体的 ID 和显示用的名称搞混。"
     ],
     "takeaways": [
-      "接口参数与字段来自契约，不从服务商名称推断。"
+      "参数和字段的含义以接口文档为准，不能凭服务商名字或字段名猜。"
     ]
   },
   {
@@ -554,14 +562,14 @@
     "title": "Google API 目录",
     "section": "云平台、目录与产品配额：背景阅读",
     "priority": "skim",
-    "summary": "目录展示可调用能力的范围，不是本章需要记忆的产品清单。",
+    "summary": "目录展示能调用哪些服务，不是本章要记的清单。",
     "explanation": [
-      "目录展示可调用能力的范围，不是本章需要记忆的产品清单。",
-      "这些页展示计算托管、存储、内容交付、商品 API、搜索与云同步等应用。云平台提供运行或服务能力，SDK 让程序调用服务，REST 描述接口设计；三者不互相替代。“无需自己维护服务器”也不等于没有服务器在执行。",
-      "App Engine 的旧配额、EC2 的示例价格、支持语言/操作系统与产品目录会变化，不作为背诵清单，也不当成当前服务承诺。第 34 页的可编程搜索重在理解把外部能力集成到自己页面。"
+      "目录展示能调用哪些服务，不是本章要记的清单。",
+      "这些页展示云上的各种服务：运行程序的计算服务、存储、内容分发、商品 API、搜索、云同步。要分清三件事：云平台提供运行环境和各种服务；SDK 让你的程序调用这些服务；REST 是设计接口的一种风格。三者不能互相替代。“不用自己维护服务器”也不代表没有服务器，只是服务器由云厂商管理。",
+      "App Engine 的旧配额、EC2 的示例价格、支持的语言和操作系统、产品目录都会变，不用背，也不能当成现在的服务承诺。第 34 页的可编程搜索，重点是理解“把外部服务的能力嵌进自己的页面”。"
     ],
     "takeaways": [
-      "保留“托管应用”和“调用 API”的区别，跳过产品榜单、价格和历史版本。"
+      "记住“把程序托管在云上”和“调用云服务的 API”是两回事，产品列表、价格、旧版本都跳过。"
     ]
   },
   {
@@ -569,14 +577,14 @@
     "title": "App Engine 托管",
     "section": "云平台、目录与产品配额：背景阅读",
     "priority": "skim",
-    "summary": "平台负责运行应用，开发者仍需实现请求处理；调用 API 与把应用托管在云端是不同动作。",
+    "summary": "平台负责运行你的程序，你仍要写处理请求的代码；调用 API 和把程序托管到云上是两回事。",
     "explanation": [
-      "平台负责运行应用，开发者仍需实现请求处理；调用 API 与把应用托管在云端是不同动作。",
-      "这些页展示计算托管、存储、内容交付、商品 API、搜索与云同步等应用。云平台提供运行或服务能力，SDK 让程序调用服务，REST 描述接口设计；三者不互相替代。“无需自己维护服务器”也不等于没有服务器在执行。",
-      "App Engine 的旧配额、EC2 的示例价格、支持语言/操作系统与产品目录会变化，不作为背诵清单，也不当成当前服务承诺。第 34 页的可编程搜索重在理解把外部能力集成到自己页面。"
+      "平台负责运行你的程序，你仍要写处理请求的代码；调用 API 和把程序托管到云上是两回事。",
+      "这些页展示云上的各种服务：运行程序的计算服务、存储、内容分发、商品 API、搜索、云同步。要分清三件事：云平台提供运行环境和各种服务；SDK 让你的程序调用这些服务；REST 是设计接口的一种风格。三者不能互相替代。“不用自己维护服务器”也不代表没有服务器，只是服务器由云厂商管理。",
+      "App Engine 的旧配额、EC2 的示例价格、支持的语言和操作系统、产品目录都会变，不用背，也不能当成现在的服务承诺。第 34 页的可编程搜索，重点是理解“把外部服务的能力嵌进自己的页面”。"
     ],
     "takeaways": [
-      "保留“托管应用”和“调用 API”的区别，跳过产品榜单、价格和历史版本。"
+      "记住“把程序托管在云上”和“调用云服务的 API”是两回事，产品列表、价格、旧版本都跳过。"
     ]
   },
   {
@@ -584,14 +592,14 @@
     "title": "托管配额截图",
     "section": "云平台、目录与产品配额：背景阅读",
     "priority": "skim",
-    "summary": "旧配额、版本和收费表会变化，作为背景即可，不用于推断考试题量或当前平台限制。",
+    "summary": "旧配额、版本和收费表会变，看看即可，不能用来推断现在平台的限制。",
     "explanation": [
-      "旧配额、版本和收费表会变化，作为背景即可，不用于推断考试题量或当前平台限制。",
-      "这些页展示计算托管、存储、内容交付、商品 API、搜索与云同步等应用。云平台提供运行或服务能力，SDK 让程序调用服务，REST 描述接口设计；三者不互相替代。“无需自己维护服务器”也不等于没有服务器在执行。",
-      "App Engine 的旧配额、EC2 的示例价格、支持语言/操作系统与产品目录会变化，不作为背诵清单，也不当成当前服务承诺。第 34 页的可编程搜索重在理解把外部能力集成到自己页面。"
+      "旧配额、版本和收费表会变，看看即可，不能用来推断现在平台的限制。",
+      "这些页展示云上的各种服务：运行程序的计算服务、存储、内容分发、商品 API、搜索、云同步。要分清三件事：云平台提供运行环境和各种服务；SDK 让你的程序调用这些服务；REST 是设计接口的一种风格。三者不能互相替代。“不用自己维护服务器”也不代表没有服务器，只是服务器由云厂商管理。",
+      "App Engine 的旧配额、EC2 的示例价格、支持的语言和操作系统、产品目录都会变，不用背，也不能当成现在的服务承诺。第 34 页的可编程搜索，重点是理解“把外部服务的能力嵌进自己的页面”。"
     ],
     "takeaways": [
-      "保留“托管应用”和“调用 API”的区别，跳过产品榜单、价格和历史版本。"
+      "记住“把程序托管在云上”和“调用云服务的 API”是两回事，产品列表、价格、旧版本都跳过。"
     ]
   },
   {
@@ -599,14 +607,14 @@
     "title": "可编程搜索集成",
     "section": "云平台、目录与产品配额：背景阅读",
     "priority": "skim",
-    "summary": "外部搜索服务可以嵌入自己的页面；重点是调用与展示的分工，不是配置界面的旧名称。",
+    "summary": "可以把外部搜索服务嵌进自己的页面；重点是谁负责调用、谁负责显示，不是配置界面的旧名字。",
     "explanation": [
-      "外部搜索服务可以嵌入自己的页面；重点是调用与展示的分工，不是配置界面的旧名称。",
-      "这些页展示计算托管、存储、内容交付、商品 API、搜索与云同步等应用。云平台提供运行或服务能力，SDK 让程序调用服务，REST 描述接口设计；三者不互相替代。“无需自己维护服务器”也不等于没有服务器在执行。",
-      "App Engine 的旧配额、EC2 的示例价格、支持语言/操作系统与产品目录会变化，不作为背诵清单，也不当成当前服务承诺。第 34 页的可编程搜索重在理解把外部能力集成到自己页面。"
+      "可以把外部搜索服务嵌进自己的页面；重点是谁负责调用、谁负责显示，不是配置界面的旧名字。",
+      "这些页展示云上的各种服务：运行程序的计算服务、存储、内容分发、商品 API、搜索、云同步。要分清三件事：云平台提供运行环境和各种服务；SDK 让你的程序调用这些服务；REST 是设计接口的一种风格。三者不能互相替代。“不用自己维护服务器”也不代表没有服务器，只是服务器由云厂商管理。",
+      "App Engine 的旧配额、EC2 的示例价格、支持的语言和操作系统、产品目录都会变，不用背，也不能当成现在的服务承诺。第 34 页的可编程搜索，重点是理解“把外部服务的能力嵌进自己的页面”。"
     ],
     "takeaways": [
-      "保留“托管应用”和“调用 API”的区别，跳过产品榜单、价格和历史版本。"
+      "记住“把程序托管在云上”和“调用云服务的 API”是两回事，产品列表、价格、旧版本都跳过。"
     ]
   },
   {
@@ -614,14 +622,14 @@
     "title": "iCloud 开发者能力",
     "section": "云平台、目录与产品配额：背景阅读",
     "priority": "skim",
-    "summary": "云同步与存储说明另一类服务场景，历史操作系统和套餐规格不列入核心记忆。",
+    "summary": "云同步和存储是另一类服务场景，历史系统版本和套餐规格不用记。",
     "explanation": [
-      "云同步与存储说明另一类服务场景，历史操作系统和套餐规格不列入核心记忆。",
-      "这些页展示计算托管、存储、内容交付、商品 API、搜索与云同步等应用。云平台提供运行或服务能力，SDK 让程序调用服务，REST 描述接口设计；三者不互相替代。“无需自己维护服务器”也不等于没有服务器在执行。",
-      "App Engine 的旧配额、EC2 的示例价格、支持语言/操作系统与产品目录会变化，不作为背诵清单，也不当成当前服务承诺。第 34 页的可编程搜索重在理解把外部能力集成到自己页面。"
+      "云同步和存储是另一类服务场景，历史系统版本和套餐规格不用记。",
+      "这些页展示云上的各种服务：运行程序的计算服务、存储、内容分发、商品 API、搜索、云同步。要分清三件事：云平台提供运行环境和各种服务；SDK 让你的程序调用这些服务；REST 是设计接口的一种风格。三者不能互相替代。“不用自己维护服务器”也不代表没有服务器，只是服务器由云厂商管理。",
+      "App Engine 的旧配额、EC2 的示例价格、支持的语言和操作系统、产品目录都会变，不用背，也不能当成现在的服务承诺。第 34 页的可编程搜索，重点是理解“把外部服务的能力嵌进自己的页面”。"
     ],
     "takeaways": [
-      "保留“托管应用”和“调用 API”的区别，跳过产品榜单、价格和历史版本。"
+      "记住“把程序托管在云上”和“调用云服务的 API”是两回事，产品列表、价格、旧版本都跳过。"
     ]
   },
   {
@@ -629,24 +637,24 @@
     "title": "REST 设计原则",
     "section": "URI 与输入位置：让请求意图清楚",
     "priority": "core",
-    "summary": "用逻辑资源 URI、正确方法和可跟随链接表达操作；query 可用于筛选，GET 不应用于删除等修改动作。",
+    "summary": "用表示资源的网址、正确的方法、可跟随的链接表达操作；query 可用于筛选；GET 不能用来做删除这类修改。",
     "explanation": [
-      "用逻辑资源 URI、正确方法和可跟随链接表达操作；query 可用于筛选，GET 不应用于删除等修改动作。",
-      "优先用逻辑资源名：GET /books/7 读书，POST /orders 建订单，DELETE /orders/42 删订单；不要把实现文件名或动词堆进 URL。GET /deleteOrder?id=42 会让预取或爬虫误触发修改，不应这样设计。",
-      "Query string 很适合筛选、排序、分页，例如 /books?author=Ada&page=2；“减少 query”不等于禁止 query。资源读取通常用 GET，但复杂搜索也可能按接口约定用 POST 携带较大的条件，课件第 16 页已提到这种例外，不把第 36 页的 always 机械套到所有 API。"
+      "用表示资源的网址、正确的方法、可跟随的链接表达操作；query 可用于筛选；GET 不能用来做删除这类修改。",
+      "网址用来标识“哪个资源”，动作交给 HTTP 方法表达：`GET /books/7` 读书，`POST /orders` 建订单，`DELETE /orders/42` 删订单。不要把动词或程序文件名塞进网址，比如 `GET /deleteOrder?id=42`。问题在于 GET 被约定为“只读”，浏览器的**预取**（提前加载你可能点的链接）和搜索引擎的**爬虫**都会放心地自动访问 GET 链接，结果订单就被误删了。",
+      "**查询字符串**（query string，网址里 ? 后面的 `key=value&...`）很适合表达筛选、排序、分页，比如 `/books?author=Ada&page=2`。课件说“尽量少用 query”，不是禁止使用。读取资源通常用 GET，但查询条件很复杂、很长时，有的接口会按约定改用 POST 把条件放进正文，第 16 页提到过这种例外，所以第 36 页的 always 不能机械套用到所有 API。"
     ],
     "takeaways": [
-      "路径标识资源，query 表达筛选等参数，body 放约定的提交内容。",
-      "路径中有名词只是设计线索，不足以证明完全遵守 REST。"
+      "路径标识资源，query 放筛选、排序、分页参数，正文放要提交的内容。",
+      "路径里用名词只是一个好迹象，不足以证明整个接口符合 REST。"
     ],
     "example": {
       "lang": "js",
       "code": "const url = new URL('/books', 'https://api.example');\nurl.searchParams.set('author', 'Ada & Bob');\nurl.searchParams.set('page', '2');\nconsole.log(url.href);\n// https://api.example/books?author=Ada+%26+Bob&page=2\nconsole.log(url.searchParams.get('author')); // Ada & Bob",
-      "explanation": "URLSearchParams 对单个参数编码，& 被写为 %26，不会把作者名拆成新参数。不要先把值编码一次，再交给 searchParams 重复编码。"
+      "explanation": "`searchParams.set` 会自动编码参数值：& 在 query 里是参数分隔符，所以被写成 %26，空格写成 +，作者名不会被拆成两个参数。读回来时又自动解码成 \"Ada & Bob\"。不要自己先编码一遍再交给 searchParams，否则会被编码两次。"
     },
     "question": {
       "prompt": "GET /books?author=Ada&page=2 是否因为使用 query string 就不符合资源化设计？",
-      "answer": "不是。query 可表达集合筛选与分页；要判断请求的语义和资源接口，而不是看到问号就否定。"
+      "answer": "不是。这个请求读的是“图书集合”，query 只是说明筛选条件和第几页，完全符合按资源设计的思路。不能看到问号就判定不符合 REST。"
     }
   }
 ]

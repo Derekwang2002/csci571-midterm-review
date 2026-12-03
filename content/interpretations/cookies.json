@@ -1,11 +1,11 @@
 {
   "id": "cookies",
   "title": "Cookies 与 Privacy · 重点串讲",
-  "intro": "先掌握收发与作用域，再读 JavaScript 保存偏好，最后串起第三方状态、Session 和 JWT。所有页都可对照；政策时间线和浏览器菜单只作背景。",
+  "intro": "从一个问题开始：HTTP 记不住你是谁，网站怎么知道两次请求是同一个人？先学 Cookie 怎么收发、在什么条件下被带上，再学用 JavaScript 读写它，最后看第三方追踪、浏览器的应对办法，以及 Session 和 JWT 两种登录凭据。政策时间线和浏览器菜单只作背景。",
   "goals": [
-    "能判断某个请求是否携带 Cookie、脚本能否读取。",
-    "能解释设置、读取、覆盖与删除代码。",
-    "能区分分区状态、Session、JWT 与传输位置。"
+    "给一个请求，能判断它会不会带上某条 Cookie，以及页面 JS 能不能读到。",
+    "能读懂设置、读取、覆盖、删除 Cookie 的代码，并找出常见错误。",
+    "能分清分区存储、Session、JWT 和凭据的传输位置。"
   ],
   "sections": [
     {
@@ -20,16 +20,17 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "HTTP 不会因为你上一次登录成功，就自动知道下一次请求是谁。服务器可以给浏览器一张小纸条，例如 sid=abc；浏览器保存后，在符合规则的请求中把它带回来。服务器再用 abc 查登录状态、购物车或偏好。",
-        "Cookie 保存的是数据，不是会运行的程序。它不能自行读取你的任意文件；服务端也不是直接翻阅浏览器的全部 Cookie，而是看到请求实际携带的值。个人信息通常来自用户提交、访问记录或后台关联。"
+        "HTTP 是**无状态**的：服务器处理每个请求时，只看这个请求本身，不记得你上一次来过。你刚登录成功，下一次点“我的订单”，对服务器来说又是一个陌生请求。为了把多次请求认成同一个人，服务器在响应里给浏览器一张小纸条，比如 `sid=abc`；浏览器存下来，以后每次向这个网站发请求，都把纸条带上。服务器看到 abc，就能在自己的记录里查到“这是刚才登录的那位用户”。这张小纸条就是 **Cookie**。",
+        "Cookie 只是一小段文字数据，不是程序，自己不会运行，也读不了你电脑上的文件。服务器也看不到浏览器里存的全部 Cookie，只能看到这次请求实际带上来的那几条。网站知道你的姓名、地址，是因为你在表单里填过，或者它把多次访问记录关联在了一起，而不是 Cookie 自己“查到”的。"
       ],
       "takeaways": [
-        "Cookie 是状态的载体，不等于完整的用户资料。",
-        "持久 Cookie 也可以只保存语言偏好，不一定用于追踪。"
+        "Cookie = 服务器交给浏览器保存、浏览器下次按规则带回来的一小段数据。",
+        "Cookie 里常常只有一个编号，真正的用户资料存在服务器上。",
+        "长期保存的 Cookie 也可以只是记住语言偏好，不一定用于追踪。"
       ],
       "question": {
         "prompt": "浏览器只发送 sid=abc，服务器怎么知道用户是谁？",
-        "answer": "服务器可用 abc 查会话记录，再找到用户。Cookie 不必包含姓名和密码；身份关联可能在服务器端完成。"
+        "answer": "abc 是一个编号。服务器在登录成功时创建了一条记录“abc 对应用户 7”，之后收到 sid=abc，就去这张表里查出用户 7。Cookie 里不需要写姓名或密码。"
       }
     },
     {
@@ -41,13 +42,14 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "把属性分成四问：发给谁（Domain / Path）、存多久（Expires / Max-Age）、什么请求可携带（Secure / SameSite）、脚本能否读（HttpOnly）。这些规则共同生效，不能只满足一个就判定会发送。",
-        "课件第 6 页把 Path 默认值写成 /，这不普遍成立：省略时根据设置 Cookie 的请求路径计算默认目录，例如 /docs/page 的默认 Path 是 /docs。省略 Domain 则是 host-only；显式 Domain=example.com 才能在满足其它条件时包含其子域。",
-        "SameSite 比较的是 site，不只是 origin：同一站点的不同子域可能同站却跨源。Strict 限制跨站携带；显式 Lax 允许部分顶层安全方法导航，但通常不允许跨站 iframe / fetch；None 允许跨站资格且需 Secure，仍可能受浏览器策略阻止。Session Cookie 通常随会话结束失效，但会话恢复功能可能恢复它。"
+        "一条 Cookie 除了 `name=value` 本身，还带着几条属性，告诉浏览器怎么管理它。按问题分成四组最好记：**发给谁**（Domain、Path）、**存多久**（Expires、Max-Age）、**什么情况下才带上**（Secure、SameSite）、**页面里的 JS 能不能读**（HttpOnly）。浏览器每发一个请求，都要把这几组条件全部检查一遍，全部满足才会带上这条 Cookie。",
+        "**Domain 和 Path** 决定哪些网址能收到它。不写 Domain 时，Cookie 只发回设置它的那个主机名，叫 host-only；写了 `Domain=example.com`，子域 shop.example.com 也能收到。Path 是路径前缀：`Path=/account` 的 Cookie 只随 /account 及其下面的路径发送。课件第 6 页说 Path 默认是 /，这不完全对：不写 Path 时，默认值是“设置它的那个请求路径所在的目录”，比如在 /docs/page 设置，默认 Path 就是 /docs。**Expires / Max-Age** 决定过期时间：Expires 写一个具体日期，Max-Age 写还剩多少秒，两个都写时以 Max-Age 为准；都不写就是**会话 Cookie**，通常关浏览器就消失（但浏览器的“恢复上次标签页”功能可能把它一起恢复）。",
+        "**Secure** 表示只在 HTTPS（加密连接）上发送。**HttpOnly** 表示页面里的 JavaScript 读不到它，这样即使网页被注入了恶意脚本，也偷不走登录 Cookie；但浏览器发请求时照样会带上它。**SameSite** 管跨站请求带不带。这里要先分清两个词：**origin（源）**是“协议 + 主机名 + 端口”三者完全相同，比如 https://a.example.com 和 https://b.example.com 是两个源；**site（站点）**只看协议和主域名（如 example.com），所以这两个子域算同一个站点。**跨站**就是当前页面所在的站点和请求目标的站点不同。`SameSite=Strict`：跨站请求一律不带。`Lax`：跨站时只有用户点链接、地址栏整页跳转过去（**顶层导航**）的 GET 请求才带，跨站的 iframe、图片、fetch 不带。`None`：跨站也可以带，但必须同时写 Secure，而且浏览器还可能按自己的隐私策略拦下。"
       ],
       "takeaways": [
-        "Secure 不等于 HttpOnly；HttpOnly 也不阻止浏览器发送 Cookie。",
-        "Max-Age 和 Expires 同时出现时，以 Max-Age 为准。"
+        "四组问题：发给谁、存多久、何时带上、JS 能否读。全部满足才发送。",
+        "Secure 管“只走 HTTPS”，HttpOnly 管“JS 读不到”；HttpOnly 不阻止浏览器发送它。",
+        "同站（site）不等于同源（origin）：同一主域名下的不同子域是同站、跨源。"
       ],
       "table": {
         "headers": [
@@ -58,34 +60,34 @@
         "rows": [
           [
             "Domain / Path",
-            "哪些主机与路径可收到",
-            "Path 是可靠的访问权限边界"
+            "哪些主机、哪些路径能收到",
+            "Path 是可靠的权限隔离"
           ],
           [
             "Max-Age / Expires",
-            "到期时间",
-            "关标签页一定清掉全部 Cookie"
+            "什么时候过期",
+            "关掉标签页就一定清掉所有 Cookie"
           ],
           [
             "Secure",
-            "通过安全连接携带",
-            "值被额外加密存储"
+            "只在 HTTPS 连接上发送",
+            "值本身被加密保存"
           ],
           [
             "HttpOnly",
-            "禁止 document.cookie 读写",
-            "禁止发起带 Cookie 的请求"
+            "页面 JS 的 document.cookie 读写不到",
+            "浏览器不再发送它"
           ],
           [
             "SameSite",
-            "跨站携带条件",
-            "CORS 或完整的身份认证"
+            "跨站请求时带不带",
+            "CORS，或者身份认证"
           ]
         ]
       },
       "question": {
         "prompt": "HTTPS 页面上 sid 带 Secure; HttpOnly。document.cookie 能读它吗？同站请求还能带它吗？",
-        "answer": "脚本不能读这个 HttpOnly Cookie；符合 Domain、Path、期限及其它规则的同站请求仍可携带。Secure 与 HttpOnly 分别控制传输和脚本访问。"
+        "answer": "JS 读不到它，因为有 HttpOnly。同站的 HTTPS 请求只要 Domain、Path、期限都符合，浏览器照样会带上它。Secure 管传输通道，HttpOnly 管脚本能不能读，两件事互不影响。"
       },
       "links": [
         {
@@ -107,21 +109,21 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "服务器响应里的 Set-Cookie 指挥浏览器保存；后续请求里的 Cookie 只携带符合条件的 name=value，通常不把 Path、HttpOnly 等属性一起回传。若一次设置两个 Cookie，要发两条 Set-Cookie。课件的图片请求也能携带 Cookie，并非只有整页导航才会携带。",
-        "对普通未分区 Cookie，更新和删除要对准同名、同 Domain、同 Path 的记录。删除通常用 Max-Age=0 或过去的 Expires；只在 / 下删除，可能删不掉原先 Path=/account 的 Cookie。缓存协商的 304 与 Cookie 的发送是两件事。"
+        "两个 HTTP 头方向相反，不要写反。服务器想让浏览器存 Cookie，就在**响应**里写 `Set-Cookie: sid=abc; Path=/account; ...`，属性都写在这里。浏览器之后发**请求**时，在 `Cookie:` 头里只带 `name=value`，比如 `Cookie: sid=abc`，不会把 Path、HttpOnly 这些属性再发回去。一条 Set-Cookie 只设置一个 Cookie，要设两个就写两条。课件里的图片请求也带了 Cookie：页面里的图片、脚本这类**子资源**请求，只要条件满足同样会带，不是只有打开整个页面时才带。",
+        "浏览器用“名字 + Domain + Path”三样一起来认一条 Cookie。三样都相同，新的就覆盖旧的；Path 不同，就是两条同名 Cookie，可以同时存在。所以删除时必须对准原来那条：发一条同名、同 Domain、同 Path 的 Set-Cookie，把 `Max-Age=0`（或 Expires 设成过去的时间），浏览器就把它删掉。如果原来是 `Path=/account`，你用 `Path=/` 去删，删的是另一条，原来那条还在。"
       ],
       "takeaways": [
-        "响应设置，后续请求携带；不要把两个 header 的方向写反。",
-        "判断发送时依次检查范围、期限、Secure、SameSite 与浏览器策略。"
+        "响应用 Set-Cookie 设置；之后的请求用 Cookie 头带回，只带 name=value。",
+        "名字 + Domain + Path 相同才是同一条；覆盖和删除都要对准这三样。"
       ],
       "example": {
         "lang": "http",
         "code": "HTTP/1.1 200 OK\nSet-Cookie: sid=abc; Path=/account; Secure; HttpOnly; SameSite=Lax\n\nGET /account/profile HTTP/1.1\nHost: shop.example\nCookie: sid=abc\n\nHTTP/1.1 200 OK\nSet-Cookie: sid=; Path=/account; Max-Age=0; Secure; HttpOnly; SameSite=Lax",
-        "explanation": "三段依次是首次响应、稍后的同站 HTTPS 请求、注销响应，省略无关头和正文。请求 /account/profile 匹配 Path；/catalog 和 /accounting 不匹配。删除时继续使用同一主机与 Path=/account。"
+        "explanation": "三段依次是：登录时的响应（设置 Cookie）、稍后一次同站 HTTPS 请求（带回 Cookie）、退出登录的响应（删除 Cookie），省略了无关的头和正文。请求 /account/profile 在 /account 下面，所以带上 sid；请求 /catalog 或 /accounting 不带。删除时用同一个主机、同一个 Path=/account，才能删掉原来那条。"
       },
       "question": {
         "prompt": "Path=/account 的 Cookie 会发到 /accounting 吗？为什么设置 Path=/ 的同名空值不一定删掉它？",
-        "answer": "不会，路径匹配要求目录边界；/accounting 不是 /account 的子路径。Path 不同可形成两条同名记录，删除必须匹配原来的 Path。"
+        "answer": "不会。Path 按“目录”匹配，/accounting 不是 /account 目录下的路径，只是开头字母碰巧一样。用 Path=/ 去设置空值，因为 Path 不同，浏览器认为这是另一条 Cookie，原来 Path=/account 的那条不受影响。"
       }
     },
     {
@@ -135,22 +137,22 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "读取 document.cookie 得到分号分隔的字符串，不是数组；赋值一次通常设置一个 Cookie，不会把整罐 Cookie 替换掉。只有当前页面可见且非 HttpOnly 的记录能读到，属性本身不出现在这个读取字符串里。",
-        "下面用 days 统一表示天数，以 Max-Age 秒数设置期限。课件第 27 页的 expires 参数是 Date 对象，而第 32 页传入 30；直接拼接两段代码会类型不匹配。第 29 页删除赋值还缺少名字后的等号。这里同时修正这些问题。",
-        "第 28 页正则示例含排版引号，且任意名字直接拼入正则会有特殊字符问题。下面按分号拆分，再只切掉名字前缀，可保留值里的等号；空值与找不到也分开处理。示例约定名字为简单标识符、相同名字只在 Path=/ 保存一份；不尝试读 HttpOnly 或代替服务端认证。"
+        "页面里的 JS 通过 `document.cookie` 操作 Cookie，它的读和写行为不对称。**读**：`document.cookie` 返回一个字符串，形如 `\"a=1; b=2\"`，包含当前页面能看到的所有非 HttpOnly 的 Cookie，只有 name=value，看不到属性。**写**：`document.cookie = \"b=2; Path=/\"` 只是新增或覆盖 b 这一条，不会把其他 Cookie 清掉，虽然看起来像是给整个变量赋值。",
+        "课件第 27–30 页写了三个辅助函数：设置、读取、删除。原代码有几处对不上，下面的版本已经修正。第 27 页的 setCookie 要求传一个 Date 对象作为过期时间，第 32 页调用时却传了数字 30；这里统一改成“传天数，函数内部换算成 Max-Age 秒数”。第 29 页删除时名字后面少了等号，浏览器会把它当成另一种写法。",
+        "第 28 页读取用的正则表达式里有排版用的弯引号，复制过来会报错；而且直接把名字拼进正则，名字里有特殊字符时会出问题。下面改成：按分号拆开，去掉空格，找以 `名字=` 开头的那一段，把前缀切掉剩下的就是值，这样值里本身有等号也不会切错。示例假设名字是简单的英文标识，同名 Cookie 只在 Path=/ 下有一条。JS 永远读不到 HttpOnly 的 Cookie，登录凭据应由服务器设置。"
       ],
       "takeaways": [
-        "写入一条 ≠ 清空其它 Cookie。",
-        "删除与写入的路径保持一致，值统一 encode / decode。"
+        "写一条 ≠ 清空其他 Cookie。",
+        "设置和删除用同一个 Path；保存前编码、读取后解码。"
       ],
       "example": {
         "lang": "js",
         "code": "// 在允许 Cookie 的 HTTP(S) 页面中运行；名称使用简单标识符。\nfunction setCookie(name, value, days = 30) {\n  const seconds = Math.floor(days * 86400);\n  document.cookie = `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=${seconds}; SameSite=Lax`;\n}\nfunction getCookie(name) {\n  const prefix = name + '=';\n  const pair = document.cookie.split(';').map(s => s.trim())\n    .find(s => s.startsWith(prefix));\n  if (pair === undefined) return null;\n  const value = pair.slice(prefix.length);\n  try { return decodeURIComponent(value); } catch { return value; }\n}\nfunction deleteCookie(name) {\n  document.cookie = `${name}=; Path=/; Max-Age=0; SameSite=Lax`;\n}\nsetCookie('reviewName', 'Ada = A; B');\nconsole.log(getCookie('reviewName')); // Ada = A; B\ndeleteCookie('reviewName');\nconsole.log(getCookie('reviewName')); // null",
-        "explanation": "运行环境需允许写 Cookie，并且没有同名的其它路径记录。30 天转换为 2592000 秒；分号编码成 %3B，避免被当成属性分隔符。这里保存的是普通偏好；HttpOnly 登录 Cookie 应由服务器用 Set-Cookie 设置。"
+        "explanation": "30 天 × 86400 秒 = 2592000 秒。值 \"Ada = A; B\" 里有分号，分号在 Cookie 语法里是属性分隔符，所以先用 encodeURIComponent 编码成 %3B，读回来时再解码，得到原样的字符串。deleteCookie 用同一个 Path=/ 和 Max-Age=0 把它删掉，之后找不到这一段，返回 null。"
       },
       "question": {
         "prompt": "已有 a=1，再执行 document.cookie=\"b=2; Path=/\"，是否把 a 删除？",
-        "answer": "不会。setter 设置一条 Cookie；只要 a 仍在当前页面可见且未过期，读取字符串里可以同时包含 a 和 b。"
+        "answer": "不会。给 document.cookie 赋值只设置 b 这一条。之后读 document.cookie，会得到同时包含 a=1 和 b=2 的字符串（前提是 a 还没过期、对当前页面可见）。"
       }
     },
     {
@@ -162,20 +164,22 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "Cookie 的值含空格、中文、分号时，先编码再保存，读取时解码。课件 escape / unescape 属于旧接口；这里用 encodeURIComponent / decodeURIComponent。不要用 encodeURI 替代单个值的编码，它会保留一些 URI 分隔符。",
-        "编码只是在不同语法之间搬运字符。知道 %20 表示空格，任何人都能还原；它不会隐藏密码，也不证明值没有被修改。"
+        "Cookie 的格式用分号分隔各条属性，用等号分隔名字和值。如果值里本身有分号、空格或中文，浏览器会读错。解决办法是**百分号编码**：把这些特殊字符换成 `%` 加两位十六进制数，比如空格变成 `%20`，分号变成 `%3B`；读取时再换回来。课件用的 `escape` / `unescape` 是很旧的函数，现在用 `encodeURIComponent` / `decodeURIComponent`。",
+        "`encodeURI` 和 `encodeURIComponent` 的区别在于：encodeURI 是给一整条网址用的，它会保留 `;`、`=`、`&`、`/` 这些在网址里有特殊含义的字符；encodeURIComponent 是给网址里的“一个值”用的，会把这些字符也编码掉。Cookie 的值属于后一种情况。",
+        "编码只是换一种写法，规则是公开的，谁都能还原，所以它既不能隐藏密码（那是**加密**的事），也不能证明值没被别人改过（那是**签名**的事）。"
       ],
       "takeaways": [
-        "编码、加密、签名分别解决格式、保密、完整性问题。"
+        "编码管格式，加密管保密，签名管防篡改，三件事各不相同。",
+        "单个值用 encodeURIComponent，不要用 encodeURI。"
       ],
       "example": {
         "lang": "js",
         "code": "const value = 'A; B=1';\nconst encoded = encodeURIComponent(value);\nconsole.log(encoded);                       // A%3B%20B%3D1\nconsole.log(decodeURIComponent(encoded));   // A; B=1\nconsole.log(encodeURI(value));              // A;%20B=1",
-        "explanation": "encodeURI 保留了分号和等号，因此不能直接替代 Cookie 值的 encodeURIComponent。输出仍然是可以还原的普通文本。"
+        "explanation": "encodeURIComponent 把分号、空格、等号都换掉了，解码后完全还原。encodeURI 只换了空格，分号和等号原样保留，放进 Cookie 后分号会被当成属性分隔符，所以不能拿它来编码 Cookie 的值。"
       },
       "question": {
         "prompt": "Cookie 里显示 name=Ada%20Lovelace，是否说明姓名已经加密？",
-        "answer": "没有。这里只是百分号编码，decodeURIComponent 可以直接还原 Ada Lovelace。"
+        "answer": "没有。%20 就是空格的百分号编码，任何人用 decodeURIComponent 都能直接还原成 Ada Lovelace。"
       }
     },
     {
@@ -187,22 +191,22 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "课件表单让用户输入名字、选择背景色，保存成 Cookie。页面下次加载时要主动读取，再赋值给输入框或样式；Cookie 不会自动把背景染绿。HTML 的 name 用于提交/分组，checked 表示某个 radio 当前选中。",
-        "更新同一范围的 Cookie 可以直接覆盖，不必先删除。下面复用上一节 helpers，使用白名单颜色，并给没有选择、没有旧值的情况提供默认值。"
+        "课件做了一个表单：输入名字、选背景颜色，点保存后存进 Cookie。关键在于：Cookie 只是存了一段文字，它不会自动让页面变色。页面每次加载时，要由你的代码主动读出 Cookie，再把值填回输入框、把颜色设到背景上。表单里几个属性的意思：`name` 是这个输入项的名字（同一组单选按钮共用一个 name），`value` 是选中时代表的值，`checked` 表示这个单选按钮当前被选中。",
+        "再次保存时直接用同样的名字和 Path 写入，就会覆盖旧值，不需要先删除。下面的代码复用上一节的辅助函数，并用一个“允许的颜色列表”检查读出的值，因为 Cookie 可能被用户手动改成任意内容；读不到或不在列表里时，就用默认的白色。"
       ],
       "takeaways": [
-        "表单输入 → Cookie 文本 → 下次读取 → DOM 更新，是四个步骤。",
-        "第 32 页传 30，必须与 helper 的“天数”参数约定一致。"
+        "完整流程四步：表单输入 → 存成 Cookie 文字 → 下次加载时读出 → 用代码改 DOM。",
+        "第 32 页传入的 30 要和辅助函数约定的单位（天）一致。"
       ],
       "example": {
         "lang": "html",
         "code": "<!-- 先加载上一节的 setCookie / getCookie helper -->\n<form id=\"prefs\">\n  <input id=\"review-name\" name=\"name\" aria-label=\"名字\">\n  <label><input type=\"radio\" name=\"color\" value=\"white\" checked>白色</label>\n  <label><input type=\"radio\" name=\"color\" value=\"lightgreen\">浅绿</label>\n  <button>保存偏好</button>\n</form>\n<script>\nconst form = document.querySelector('#prefs');\nconst nameInput = document.querySelector('#review-name');\nconst allowed = ['white', 'lightgreen'];\nconst stored = getCookie('reviewColor');\nconst color = allowed.includes(stored) ? stored : 'white';\nnameInput.value = getCookie('reviewName') ?? '';\nform.querySelector(`[value=\"${color}\"]`).checked = true;\ndocument.body.style.backgroundColor = color;\nform.addEventListener('submit', event => {\n  event.preventDefault();\n  const selected = form.querySelector('[name=\"color\"]:checked')?.value;\n  const next = allowed.includes(selected) ? selected : 'white';\n  setCookie('reviewName', nameInput.value, 30);\n  setCookie('reviewColor', next, 30);\n  document.body.style.backgroundColor = next;\n});\n</script>",
-        "explanation": "选择浅绿并保存后，当前页面变浅绿；刷新时先读 reviewColor，再恢复 radio 与背景。独立片段依赖前一节 helpers 和允许 Cookie 的页面环境。",
+        "explanation": "页面加载时，脚本先读 reviewColor 和 reviewName，把单选按钮、输入框和背景恢复成上次保存的样子。选浅绿并点保存：`preventDefault()` 阻止表单默认的提交和页面刷新，把两项写进 Cookie，并立刻把背景改成浅绿。刷新页面后，开头那段读取代码会再次把背景设成浅绿。",
         "preview": false
       },
       "question": {
         "prompt": "只保存 reviewColor=lightgreen，刷新后的页面会自动变绿吗？",
-        "answer": "不会。初始化脚本必须读取 Cookie，并显式设置 DOM 样式；还应恢复 radio 的 checked 状态，避免选项与结果不一致。"
+        "answer": "不会。Cookie 只是存着一段文字。页面加载时必须有代码读出它，再执行 `document.body.style.backgroundColor = ...`；同时还应把对应的单选按钮设为 checked，否则选项和背景会对不上。"
       }
     },
     {
@@ -216,12 +220,12 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "“第三方”描述访问上下文。你在 shop.example 页面里加载 tracker.example 的资源，对该上下文来说 tracker 是第三方。页面不能直接为任意无关域设置 Cookie；通常是浏览器请求 tracker 时，由 tracker 的响应设置自己的 Cookie。",
-        "若同一第三方又嵌入 news.example，浏览器策略允许未分区的跨站 Cookie 时，tracker 可能再次收到同一个 ID，于是把两个站点的访问关联起来。第 36 页还画了发布者与广告服务器之间的消息转交：服务端转发数据不等于浏览器允许一个网站任意读取另一个网站的 Cookie。"
+        "“第一方”和“第三方”是相对于你正在看的网站说的。你在地址栏打开 shop.example，这就是**顶层站点**，也是第一方。页面里嵌了一个来自 tracker.example 的广告图片或脚本，浏览器会单独向 tracker.example 发请求；对 shop.example 这个页面来说，tracker.example 就是**第三方**。shop.example 的页面不能替 tracker.example 设置 Cookie；是 tracker.example 在回应那个嵌入请求时，用 Set-Cookie 给自己的域设了一条，比如 id=7。",
+        "追踪是这样发生的：你后来打开 news.example，它也嵌了 tracker.example 的资源。如果浏览器允许跨站 Cookie，这次请求又会带上 id=7。tracker.example 于是知道“看过 shop 那双鞋的 7 号，现在在看 news”，把两个网站上的行为连在了一起。第 36 页还画了网站服务器把数据转交给广告服务器：那是服务器之间互相发送数据，并不代表浏览器允许一个网站去读另一个网站的 Cookie。"
       ],
       "takeaways": [
-        "区分当前顶层站点、实际请求目标与 Cookie 所属域。",
-        "广告画像可存在服务器数据库中；Cookie 只保存关联 ID。"
+        "先分清三件事：地址栏里的顶层站点、请求实际发往哪里、这条 Cookie 属于哪个域。",
+        "画像数据存在追踪方的服务器里，Cookie 里只放一个用来关联的编号。"
       ],
       "table": {
         "headers": [
@@ -233,23 +237,23 @@
           [
             "shop.example",
             "tracker.example/ad",
-            "第三方响应设置 id=7"
+            "tracker 的响应设置 id=7"
           ],
           [
             "news.example",
             "tracker.example/ad",
-            "若策略允许，收到同一个 id=7"
+            "浏览器允许的话，带上同一个 id=7"
           ],
           [
             "news.example",
             "news.example/article",
-            "不会因此把 tracker 的 Cookie 直接交给 news"
+            "不会因此把 tracker 的 Cookie 交给 news"
           ]
         ]
       },
       "question": {
         "prompt": "shop.example 能直接执行 document.cookie=\"id=7; Domain=tracker.example\"，给无关域放 Cookie 吗？",
-        "answer": "不能。域设置要满足浏览器的域匹配规则；常见跨站追踪依靠嵌入资源向 tracker 发请求，由 tracker 设置和接收自己的 Cookie。"
+        "answer": "不能。浏览器只允许一个页面给自己的域（或自己的上级域）设置 Cookie，tracker.example 和 shop.example 毫无关系，这条会被拒绝。跨站追踪靠的是页面嵌入 tracker 的资源，让 tracker 在自己的响应里给自己设 Cookie。"
       }
     },
     {
@@ -260,15 +264,16 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "Analytics 统计访问、停留、来源等行为；conversion 把某个广告接触与后来的购买等目标行为关联起来。例子：广告点击记下 campaign=A，购买时上报 order=42 与关联标识，用于判断这次活动是否带来转化。",
-        "“只用随机 ID、不存姓名”不自动等于完全匿名：只要能持续关联同一个人的行为，仍有可识别或可关联性。课件中的某个产品期限和实现方式只是案例，不是所有 Cookie 都固定保存 30 天。"
+        "**Analytics（访问分析）**统计网站被怎么使用：多少人来、从哪里来、看了哪些页面、停留多久。**Conversion（转化跟踪）**要回答的是“广告有没有带来生意”：用户点了广告 A，过几天下单了，系统把这两件事关联起来，就知道广告 A 带来了一笔订单。做法通常是点广告时记下一个标识（如 campaign=A），下单时再把订单号和这个标识一起上报。",
+        "“Cookie 里只有随机编号、没有姓名”并不等于匿名。只要这个编号能把同一个人的很多次访问串起来，就能拼出这个人的行为画像。课件里某个产品的 Cookie 保存期限只是那个案例的设定，不是所有 Cookie 都固定存 30 天。"
       ],
       "takeaways": [
-        "分析关注行为统计；转化关注广告接触与目标行为的关联。"
+        "Analytics 统计访问行为；conversion 把“看到广告”和“后来下单”关联起来。",
+        "能持续关联同一个人，就不算真正匿名。"
       ],
       "question": {
         "prompt": "一个随机 Cookie ID 不含姓名，为什么仍能用于画像？",
-        "answer": "服务器可把同一个 ID 的多次访问与行为累积在一起；可关联性不要求 Cookie 里直接写真实姓名。"
+        "answer": "服务器每次收到这个 ID，都把这次访问记在它名下。时间一长，同一个 ID 下积累了大量浏览和购买记录，就能推断出这个人的兴趣和习惯，并不需要知道他的真名。"
       }
     },
     {
@@ -281,16 +286,16 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "第三方状态也用于嵌入支付、客服、视频和登录，不全是广告。完全禁止共享状态可能影响这些功能，所以课件比较了分区 Cookie、Storage Access、相关网站集合与 FedCM 等不同机制；它们不是同一功能的别名。",
-        "CHIPS 给 Cookie 增加顶层站点这一分区维度。同一 widget.example 嵌在 shop.example 和 news.example 下时，分别使用两个 Cookie 罐；在 shop 里的 ID 不会因为同属 widget 就自动搬到 news。"
+        "第三方 Cookie 不只用于广告。网页里嵌入的支付窗口、客服聊天框、视频播放器、评论区，也要靠它记住“你是谁、聊到哪了”。浏览器想阻止跨站追踪，又不想把这些正常功能弄坏，所以出现了几种不同的替代机制：分区 Cookie（CHIPS）、Storage Access API、相关网站集合、FedCM。它们解决的问题各不相同，不是同一个东西的不同名字。",
+        "**CHIPS** 的意思是“分区 Cookie”。原来浏览器只按 Cookie 属于哪个域来存，widget.example 不管被嵌在哪个网站里，用的都是同一罐 Cookie，这正是追踪的基础。加上 `Partitioned` 属性后，浏览器再按**顶层站点**分开存：widget 嵌在 shop.example 里时用一罐，嵌在 news.example 里时用另一罐。这里的“顶层站点”就是**分区键**，决定用哪一罐。这样 widget 在每个网站里都能记住自己的状态，但没法把两个网站上的你连起来。"
       ],
       "takeaways": [
-        "Partitioned 必须配 Secure；跨站场景还要考虑 SameSite。",
-        "分区保留每个嵌入场景的状态，不提供跨顶层站点的共享 ID。"
+        "Partitioned 必须和 Secure 一起写；跨站使用还要考虑 SameSite。",
+        "分区让每个嵌入场景各有一份状态，但不提供跨网站共用的编号。"
       ],
       "table": {
         "headers": [
-          "分区键（简化）",
+          "分区键（顶层站点，简化）",
           "第三方主机",
           "保存的值"
         ],
@@ -310,11 +315,11 @@
       "example": {
         "lang": "http",
         "code": "Set-Cookie: __Host-widget=A; Path=/; Secure; SameSite=None; Partitioned",
-        "explanation": "由 HTTPS 的 widget.example 响应设置。__Host- 要求 Secure、Path=/ 且不写 Domain；Partitioned 按顶层站点分区。能否接受/携带还受浏览器支持和策略影响，None 不是绕过限制的开关。"
+        "explanation": "这条由 HTTPS 的 widget.example 在响应里设置。名字开头的 `__Host-` 是浏览器认识的特殊前缀，要求必须带 Secure、Path=/、不能写 Domain，防止被子域覆盖。`SameSite=None` 让它在跨站嵌入时能被带上，`Partitioned` 让它按顶层站点分开存。浏览器是否接受仍取决于它的支持情况和隐私策略。"
       },
       "question": {
         "prompt": "分区 Cookie 在 shop 下保存 sid=A，切到 news 嵌入同一个 widget，会自动拿到 A 吗？",
-        "answer": "不会，两者的顶层站点分区不同；news 下可能是尚未设置，或已有独立的 sid=B。"
+        "answer": "不会。分区键不同（一个是 shop，一个是 news），浏览器会去 news 那一罐里找。那里可能还没有这条 Cookie，或者是 widget 在 news 下另设的 sid=B。"
       },
       "links": [
         {
@@ -331,20 +336,22 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "Storage Access API 让嵌入内容在满足条件、获得许可后请求访问未分区的状态。它不是无条件把所有网站的数据打开；初次请求通常应放在用户点击处理函数中，并处理拒绝。FedCM 则聚焦通过身份提供者完成联合登录，不是通用 Cookie 读写接口。",
-        "第 43 页的示意代码不能原样使用：选项名是 cookies（复数）；无参数调用成功后兑现为 undefined，不会返回可调用 handle.cookies.set 的对象。下面使用无参数形式，再读当前文档可见的 Cookie；HttpOnly 仍不可读。"
+        "**Storage Access API** 用于这种情况：嵌在别人网站里的内容（比如一个文档编辑器 iframe），需要读取用户在它自己网站上的登录状态，也就是没有分区的那罐 Cookie。它可以调用 `document.requestStorageAccess()` 请求访问；浏览器会检查条件，可能弹窗问用户，用户同意才放行。这个请求一般要放在用户点击按钮的处理函数里，因为浏览器只信任用户真实操作触发的请求；还要处理被拒绝的情况。",
+        "**FedCM**（Federated Credential Management，联合凭据管理）处理的是“用 Google 账号登录”这类**联合登录**：一个网站（依赖方）借另一家身份提供者来确认用户身份。它专门管登录流程，不是通用的 Cookie 读写接口。",
+        "课件第 43 页的示例代码不能照抄：选项名应该是复数的 cookies；而且不带参数调用时，成功后只返回 undefined，不会返回一个能调用 `handle.cookies.set` 的对象。下面的代码用不带参数的写法，成功后就可以像平常一样读 document.cookie（HttpOnly 的仍然读不到）。"
       ],
       "takeaways": [
-        "CHIPS 分开保存；Storage Access 申请访问未分区状态；FedCM 处理联合身份。"
+        "CHIPS：分开存。Storage Access：申请访问没分区的那罐。FedCM：联合登录。",
+        "Storage Access 要在用户点击后请求，并处理拒绝。"
       ],
       "example": {
         "lang": "js",
         "code": "// 放在需要访问状态的 iframe 中；页面已有 #connect 和 #status。\ndocument.querySelector('#connect').addEventListener('click', async () => {\n  const status = document.querySelector('#status');\n  if (!document.requestStorageAccess) {\n    status.textContent = '当前浏览器不支持';\n    return;\n  }\n  try {\n    await document.requestStorageAccess();\n    status.textContent = '已获准访问当前嵌入来源的相应状态';\n    // 此处可按业务读取 document.cookie，或重新加载嵌入内容。\n  } catch {\n    status.textContent = '未获准，继续使用无共享登录的界面';\n  }\n});",
-        "explanation": "这是嵌入页面的代码片段，不会在复习网站里弹出权限请求。成功、拒绝、不支持三种分支都明确反馈；获取许可不等于已完成用户登录。"
+        "explanation": "这是写在嵌入页面里的代码。用户点 #connect 按钮后：浏览器不支持这个 API，显示“当前浏览器不支持”；用户同意，await 正常结束，显示已获准；用户拒绝或条件不满足，Promise 失败进入 catch。拿到访问许可只代表能读到状态，不代表用户已经登录。"
       },
       "question": {
         "prompt": "希望同一个嵌入组件在两个站点各保留独立状态，应优先理解 CHIPS 还是 FedCM？",
-        "answer": "CHIPS。它解决分区存储；FedCM 解决联合身份登录，不能代替通用的组件状态存储。"
+        "answer": "CHIPS。它就是按顶层站点把 Cookie 分开存，正好让组件在两个网站各有一份状态。FedCM 处理的是借第三方身份登录，和组件存状态无关。"
       },
       "links": [
         {
@@ -362,16 +369,16 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "Do Not Track 是表达偏好的信号，不等于技术上阻止请求；浏览器的 Cookie 设置与内容拦截器则可以限制存储或资源加载。某些“退出追踪”机制用 Cookie 记住退出选择，清空 Cookie 可能同时清掉这个选择。",
-        "第 48 页的 necessary、performance、functional、targeting 是用途分类，和 Secure、HttpOnly 等协议属性不是同一维度。会话 Cookie 也可能用于追踪；一个分类标签本身不能证明它的实际行为。"
+        "几种隐私控制的力度不一样。**Do Not Track** 只是浏览器在请求里附带一句“我不希望被追踪”，网站可以照做，也可以不理，它本身不拦任何东西。浏览器的 Cookie 设置（比如“阻止第三方 Cookie”）和**内容拦截器**（按规则直接不加载某些追踪脚本、图片）才是在技术上真的拦住。还有一个反直觉的地方：有些“退出追踪”功能是用一条 Cookie 记住“你已退出”，你一清空 Cookie，这个选择也跟着没了。",
+        "第 48 页把 Cookie 分成 necessary（网站运行必需）、performance（性能统计）、functional（功能偏好）、targeting（广告定向），这是按**用途**分类，常见于网站的 Cookie 同意弹窗。它和 Secure、HttpOnly 这些协议属性不是一回事：一条 Cookie 被标成 functional，并不说明它带了什么属性；会话 Cookie 也可能被用来追踪。"
       ],
       "takeaways": [
-        "看机制实际阻止什么，再看它如何记住选择。",
-        "用途分类不改变 Cookie 的发送规则。"
+        "先看机制在技术上实际拦了什么，再看它怎么记住你的选择。",
+        "用途分类不会改变 Cookie 的发送规则。"
       ],
       "question": {
         "prompt": "某 Cookie 被标为 functional，就代表它带有 HttpOnly 吗？",
-        "answer": "不代表。functional 是用途标签，HttpOnly 是控制脚本访问的协议属性，两者独立。"
+        "answer": "不代表。functional 是网站自己写的用途说明；HttpOnly 是 Set-Cookie 里控制 JS 能否读取的属性。两者互相独立，要看实际的 Set-Cookie 才知道有没有 HttpOnly。"
       }
     },
     {
@@ -383,46 +390,46 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "Authentication 问“你是谁”，authorization 问“你能做什么”。认证证据常分知道的秘密、持有的设备/凭据、生物特征；用户名是标识，密码加 PIN 仍属于同一类因素。OAuth 主要解决授权，不能把“用了 OAuth”直接等同于完整的身份登录协议。",
-        "Session 常见流程是登录后发不透明 ID，服务器用 ID 查会话表；自包含 token 则携带声明，服务器验证后使用。Cookie / Authorization header 描述怎样传凭据，Session / JWT 描述凭据和验证机制：Cookie 里也能装 JWT，header 里也能装不透明 token。",
-        "“无状态”是指请求处理不依赖服务器记住前一次客户端会话上下文，不是不能有用户数据库。采用 JWT 也可能为了撤销、刷新令牌等保留服务端记录；不能只看 token 的格式就断言整个系统无状态。"
+        "先分清两个词。**认证（authentication）**回答“你是谁”，比如检查密码对不对。**授权（authorization）**回答“你能做什么”，比如普通用户不能删别人的订单。证明身份的证据通常分三类：你**知道**的（密码、PIN）、你**拥有**的（手机、安全钥匙）、你**本身**的特征（指纹、人脸）。用户名只是说“我声称是谁”，不算证据。密码加 PIN 都属于“知道的”，仍是同一类，算不上多因素认证。**OAuth** 主要解决授权：让一个应用在你同意后代你访问另一个服务的数据，不能简单等同于“登录协议”。",
+        "登录成功后，服务器要给浏览器一个凭据，以后每次请求出示它。常见两种设计。**服务端 Session**：服务器生成一个随机编号（**不透明 ID**，意思是编号本身不包含任何信息），在自己的会话表里记“这个编号 = 用户 7”，以后每次收到编号就去查表。**自包含 Token**（如 JWT）：服务器把“用户 7、几点过期”这些信息（叫**声明**，claims）直接写进 token，再签上名；以后收到 token 只需验证签名，不用查表。",
+        "另一个维度是凭据**放在哪里传**：放在 Cookie 里由浏览器自动带上，或者由 JS 放进 `Authorization` 请求头。这和上面那两种设计是交叉组合的：Cookie 里可以装 JWT，Authorization 头里也可以装一个不透明 ID。“**无状态**”指的是服务器处理请求时不依赖之前请求留下的会话记忆，不是说服务器没有用户数据库。用了 JWT 的系统，为了能强制某个用户下线，也常常在服务端留一份撤销名单，所以不能只看 token 格式就说整个系统无状态。"
       ],
       "takeaways": [
-        "先分传输位置，再分服务端怎样验证。",
-        "JWT 不是 Cookie 的替代语法，它们可以组合。"
+        "先问凭据放在哪传（Cookie / Authorization 头），再问服务器怎么验证（查会话表 / 验签名）。",
+        "JWT 不是 Cookie 的替代品，两者可以组合使用。"
       ],
       "table": {
         "headers": [
           "比较",
-          "常见服务端 Session",
-          "自包含已签名 Token"
+          "服务端 Session",
+          "自包含、已签名的 Token"
         ],
         "rows": [
           [
-            "客户端携带",
-            "随机会话 ID",
-            "声明与签名"
+            "客户端拿着什么",
+            "一个随机编号",
+            "用户声明 + 签名"
           ],
           [
-            "主要验证步骤",
-            "查会话表及有效性",
-            "验签并检查声明"
+            "服务器怎么验证",
+            "拿编号查会话表",
+            "验证签名，再检查声明"
           ],
           [
-            "退出/撤销",
-            "可以使会话记录失效",
-            "需设计过期、撤销或其它策略"
+            "怎样让它立刻失效",
+            "删掉会话表里的那条记录",
+            "要另外设计：短过期时间、撤销名单等"
           ],
           [
-            "是否可以放 Cookie",
-            "可以",
-            "也可以"
+            "能不能放进 Cookie",
+            "能",
+            "也能"
           ]
         ]
       },
       "question": {
         "prompt": "看到 Cookie: token=某个JWT，能否断定它就是“服务器保存会话表”的方案？",
-        "answer": "不能。Cookie 只说明携带方式。需要继续看服务器是查会话表，还是验证 token 中的签名与声明，或结合两者。"
+        "answer": "不能。Cookie 只说明凭据是怎么传过去的。要继续看服务器收到后做什么：是拿它查会话表，还是验证 JWT 的签名和声明，或者两者都做。"
       }
     },
     {
@@ -433,22 +440,22 @@
       ],
       "kind": "concept",
       "paragraphs": [
-        "课件展示的是常见 JWS compact 形式：header.payload.signature。前两段是 JSON 的 Base64URL 编码，第三段是签名字节的编码，并不是“三段 JSON”。JWT 也存在加密封装，不能把所有 JWT 都限定为这种三段形式。",
-        "把 payload 解码出来，只说明你读到了声明；验签才检查它是否被篡改，之后仍要检查 exp、nbf、iss、aud 等适用条件。HS256 使用共享密钥做 HMAC；RS256 使用非对称签名，不能把两者的密钥使用方式混为一谈。",
-        "iat 是签发时间，不是到期时间；exp 用 Unix 秒表示。下面只练习“已通过验签后”的过期判断，不是完整认证代码，也不要把 Date.now() 的毫秒直接与 exp 比较。"
+        "课件展示的 JWT 由三段组成，用点隔开：`header.payload.signature`。header 说明用什么算法签名，payload 是声明（比如 `{\"sub\":\"user-7\",\"exp\":1700003600}`），这两段都是 JSON 经过 **Base64URL 编码**的结果（一种把任意数据写成网址安全字符的编码，可以直接解码）。第三段 signature 是**签名**：服务器用只有自己知道的密钥，对前两段计算出的一串值。所以三段并不都是 JSON，第三段只是一串字节的编码。还有一种加密形式的 JWT 有五段，不要以为所有 JWT 都是三段。",
+        "签名为什么能防伪造？任何人都能解码 payload、读到内容，甚至改掉它；但改完以后，没有密钥就算不出与新内容匹配的签名，服务器一验证就会发现对不上。所以**解码**只是读出内容，**验签**才是确认内容没被改过、确实由服务器签发。验签通过后，还要检查声明里的时间和对象：`exp` 过期时间、`nbf` 生效时间、`iss` 签发者、`aud` 这个 token 是发给哪个服务用的。签名算法也要分清：HS256 用 HMAC，签名和验证用同一把共享密钥；RS256 用一对密钥，私钥签名、公钥验证。",
+        "时间声明用 **Unix 秒**表示，也就是从 1970-01-01 起经过的秒数。`iat` 是签发时间，不是过期时间；`exp` 才是过期时间。JS 的 `Date.now()` 返回的是毫秒，要先除以 1000 再和 exp 比较。"
       ],
       "takeaways": [
-        "解码 ≠ 验签 ≠ 解密；普通签名 JWT 的 payload 不保密。",
-        "到 exp 时已过期：比较 now < exp，而不是 <=。"
+        "解码 ≠ 验签 ≠ 解密；普通签名 JWT 的 payload 谁都能读，不保密。",
+        "到达 exp 那一秒就已过期：判断有效用 now < exp，不是 now <= exp。"
       ],
       "example": {
         "lang": "js",
         "code": "// 仅演示已验签声明中的 exp 检查；不是完整 JWT 验证器。\nconst claims = { sub: 'user-7', iat: 1700000000, exp: 1700003600 };\nfunction beforeExpiry(claims, nowSeconds) {\n  return Number.isFinite(claims.exp) && nowSeconds < claims.exp;\n}\nconsole.log(beforeExpiry(claims, 1700003599)); // true\nconsole.log(beforeExpiry(claims, 1700003600)); // false\n// 使用真实时钟时：Math.floor(Date.now() / 1000)",
-        "explanation": "本例给定固定时钟，便于推演边界，不声称 token 当前有效。实际认证应由合适的库固定允许的算法、验证签名，并校验所需 issuer、audience、时间和权限。"
+        "explanation": "exp 比 iat 晚 3600 秒，也就是签发后 1 小时过期。现在时刻 1700003599 时，比 exp 早 1 秒，仍有效，返回 true；到 1700003600 正好等于 exp，已经过期，返回 false。这段只演示“签名验证通过之后”的过期判断，真实系统应交给成熟的 JWT 库去验签并检查各项声明。"
       },
       "question": {
         "prompt": "把 payload 中 sub 改成 admin，再重新 Base64URL 编码，会得到有效的管理员 JWT 吗？",
-        "answer": "不会。改动签名覆盖的内容后，原签名不能通过验证；仅能解码或生成三段字符串，不代表拥有有效身份。"
+        "answer": "不会。签名是针对原来的内容算出来的，内容一改，原签名就对不上了；没有服务器的密钥，也算不出新的正确签名。服务器验签失败，直接拒绝。"
       },
       "links": [
         {
@@ -466,11 +473,11 @@
       ],
       "kind": "history",
       "paragraphs": [
-        "这些页讲隐私事件、第三方 Cookie 政策时间线及转向。按教授说明，不要求重读或回忆发展历史；不把罚款、年份或政策发布日期编入自测。",
-        "其中的浏览器计划是课件当时的背景，不作为当前所有浏览器行为的保证。技术判断仍回到属性、站点上下文和实际策略。"
+        "这些页讲隐私事件，以及各浏览器对第三方 Cookie 政策的变化过程。按教授说明，发展历史不需要重读或记忆；罚款金额、年份、政策发布日期都不会出现在自测里。",
+        "其中浏览器的“计划”只是课件当时的情况，不代表现在所有浏览器都这样做。判断技术问题时，仍然回到 Cookie 属性、当前是不是跨站、浏览器实际的策略。"
       ],
       "takeaways": [
-        "跳过年份与事件，保留技术机制的区别。"
+        "跳过年份和事件，保留技术机制之间的区别。"
       ]
     },
     {
@@ -486,24 +493,24 @@
       ],
       "kind": "background",
       "paragraphs": [
-        "这些页展示 Chrome、Firefox、Safari 的设置、Cookie 列表、阻止选项以及参考链接。能辨认名称、值、域、路径、期限即可；菜单位置、默认策略和旧产品界面不用背。",
-        "在浏览器里看见已存 Cookie，不代表当前每个请求都会携带它。实际调试要同时查看存储列表与 Network 请求头，再对照范围、SameSite 等条件。"
+        "这些页是 Chrome、Firefox、Safari 的设置界面、Cookie 列表、阻止选项和参考链接。能看懂列表里的名称、值、域、路径、过期时间就够了；菜单在哪里、默认设置是什么、旧版界面长什么样都不用背。",
+        "在浏览器的存储列表里看到一条 Cookie，只说明它被存下来了，不说明每个请求都会带上它。调试时要同时看两处：存储列表里有没有，Network 面板里这个请求的 Cookie 头里有没有，再对照 Path、SameSite 等条件找原因。"
       ],
       "takeaways": [
-        "设置截图作背景；“存在”和“发送”分别检查。"
+        "设置截图只是背景；“存了”和“发了”要分别检查。"
       ]
     }
   ],
   "connections": [
-    "HTTP 提供 header 与请求响应；Cookie 在其上关联多次访问。",
-    "DOM / 表单负责采集和恢复偏好；Node 可以设置 HttpOnly Cookie。",
-    "与 REST 对照：保存资源数据、保留客户端会话上下文、携带凭据是三个不同问题。"
+    "HTTP 一讲讲了请求头和响应头；Cookie 借这些头把多次访问关联起来。",
+    "DOM / 表单负责收集和恢复偏好；Node 服务器可以设置 HttpOnly Cookie。",
+    "和 REST 对照：存资源数据、记住客户端会话、携带登录凭据是三个不同的问题。"
   ],
   "examChecklist": [
-    "能否按 Domain、Path、期限、Secure、SameSite 判断发送？",
-    "能否说明 HttpOnly Cookie 为什么仍会随请求发送？",
-    "能否修正删除缺少等号、Path 不一致、Date 与天数混用？",
-    "能否画出同一第三方在两个顶层站点下的分区？",
-    "能否区分 JWT 解码、验签、过期检查，以及 Cookie 的携带方式？"
+    "能否按 Domain、Path、过期、Secure、SameSite 判断这条 Cookie 发不发？",
+    "能否说明 HttpOnly 的 Cookie 为什么仍会随请求发送？",
+    "能否修正“删除时漏了等号”“Path 不一致”“Date 和天数混用”这几个错误？",
+    "能否画出同一个第三方在两个顶层站点下各自的分区？",
+    "能否分清 JWT 的解码、验签、过期检查，以及 Cookie 只是携带方式？"
   ]
 }
