@@ -1,4 +1,4 @@
-import {predictionByDeck} from './prediction-labs.js?v=20261202-md';
+import {predictionByDeck} from './prediction-labs.js?v=20261202-slides';
 import {renderFlow, renderScenario} from './study-figures.js?v=20261125';
 const VERSION = '20261125';
 const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -67,21 +67,76 @@ function renderReferences(id, section, pages) {
   return `<details class="interpretation-refs"><summary>对应课件 · PDF ${pageRanges(section.pages)}</summary>
     <div class="interpretation-page-links">${section.pages.map(n=>`<a href="#/deck/${id}/${n}" title="${esc(pages[n-1].title)}"><span>P${n}</span>${esc(pages[n-1].title)}</a>`).join('')}</div></details>`;
 }
-function renderSectionBody(id, section, pages) {
+const slideFile = n => `${String(n).padStart(3,'0')}.jpg`;
+function renderSlides(id, section, pages) {
+  return `<figure class="section-slides"><figcaption>课件原图 · PDF ${pageRanges(section.pages)}<small>点图放大，可左右翻页</small></figcaption><div class="slide-grid">${section.pages.map(n=>`<button type="button" class="slide-thumb" data-slide="${n}" title="P${n} · ${esc(pages[n-1]?.title)}" aria-label="放大 PDF 第 ${n} 页：${esc(pages[n-1]?.title)}"><img src="assets/slide-thumbs/${id}/${slideFile(n)}" alt="" loading="lazy" decoding="async" width="480" height="360"><span>P${n}</span></button>`).join('')}</div></figure>`;
+}
+let slideView = null;
+function showSlide(index) {
+  const {id, list, pages} = slideView;
+  slideView.index = index = Math.max(0, Math.min(list.length - 1, index));
+  const n = list[index], title = pages[n-1]?.title || '';
+  const image = document.querySelector('#large-image');
+  image.src = `assets/slides/${id}/${slideFile(n)}`;
+  image.alt = `PDF 第 ${n} 页：${title}`;
+  document.querySelector('#slide-caption').textContent = `P${n} · ${title}`;
+  document.querySelector('#slide-count').textContent = `${index + 1} / ${list.length}`;
+  document.querySelector('#slide-link').href = `#/deck/${id}/${n}`;
+  document.querySelector('#slide-prev').disabled = index === 0;
+  document.querySelector('#slide-next').disabled = index === list.length - 1;
+  if (list[index + 1]) new Image().src = `assets/slides/${id}/${slideFile(list[index + 1])}`;
+}
+let slideDialogReady = false;
+function setUpSlideDialog() {
+  if (slideDialogReady) return;
+  slideDialogReady = true;
+  const dialog = document.querySelector('#image-dialog'), nav = document.querySelector('#slide-nav');
+  document.querySelector('#slide-prev').addEventListener('click', () => showSlide(slideView.index - 1));
+  document.querySelector('#slide-next').addEventListener('click', () => showSlide(slideView.index + 1));
+  document.querySelector('#slide-link').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('keydown', event => {
+    if (!slideView || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+    event.preventDefault();
+    showSlide(slideView.index + (event.key === 'ArrowRight' ? 1 : -1));
+  });
+  let touchX = null;
+  dialog.addEventListener('touchstart', event => { touchX = slideView && event.touches.length === 1 ? event.touches[0].clientX : null; }, {passive: true});
+  dialog.addEventListener('touchend', event => {
+    if (touchX === null || !slideView) return;
+    const dx = event.changedTouches[0].clientX - touchX;
+    touchX = null;
+    if (Math.abs(dx) > 50) showSlide(slideView.index + (dx < 0 ? 1 : -1));
+  });
+  dialog.addEventListener('close', () => { slideView = null; nav.hidden = true; });
+}
+function bindSlides(article, id, pages) {
+  setUpSlideDialog();
+  article.addEventListener('click', event => {
+    const thumb = event.target.closest('.slide-thumb');
+    if (!thumb) return;
+    const list = [...thumb.parentElement.querySelectorAll('.slide-thumb')].map(item => Number(item.dataset.slide));
+    slideView = {id, list, pages, index: 0};
+    document.querySelector('#slide-nav').hidden = false;
+    showSlide(list.indexOf(Number(thumb.dataset.slide)));
+    document.querySelector('#image-dialog').showModal();
+  });
+}
+function renderSectionBody(id, section, pages, slides) {
   return `${section.paragraphs.map((p,i)=>`<p>${rich(p)}</p>${i===0?renderFlow(section.figure):''}`).join('')}
     ${renderScenario(id,section.pages)}${renderTable(section.table)}
+    ${slides?renderSlides(id,section,pages):''}
     ${section.example?`<div class="code-box"><div class="code-toolbar"><span>${esc(section.example.lang)} · 推一遍结果</span></div><pre><code>${esc(section.example.code)}</code></pre></div><p class="example-note"><strong>结果与原因</strong> ${rich(section.example.explanation)}</p>`:''}
     ${callout('key','重点',`<ul>${section.takeaways.map(p=>`<li>${rich(p)}</li>`).join('')}</ul>`)}
     ${section.question?callout('quiz','自测',`<p>${rich(section.question.prompt)}</p><details><summary>查看答案与原因</summary><div class="answer">${rich(section.question.answer)}</div></details>`):''}
     ${section.links?.length?`<div class="study-links">${section.links.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)} ↗</a>`).join('')}</div>`:''}
-    ${renderReferences(id,section,pages)}`;
+    ${slides?'':renderReferences(id,section,pages)}`;
 }
-function renderSection(id, section, index, pages) {
+function renderSection(id, section, index, pages, slides) {
   const sectionId=`interpretation-section-${index}`;
   if(section.kind!=='concept'){
-    return `<details class="interpretation-history" id="${sectionId}"><summary><span class="interpretation-kind">${esc(kinds[section.kind])}</span><strong>${esc(section.title)}</strong><small>PDF ${pageRanges(section.pages)}</small></summary><div class="interpretation-history-body">${renderSectionBody(id,section,pages)}</div></details>`;
+    return `<details class="interpretation-history" id="${sectionId}"><summary><span class="interpretation-kind">${esc(kinds[section.kind])}</span><strong>${esc(section.title)}</strong><small>PDF ${pageRanges(section.pages)}</small></summary><div class="interpretation-history-body">${renderSectionBody(id,section,pages,slides)}</div></details>`;
   }
-  return `<section class="interpretation-section" id="${sectionId}"><div class="study-section-heading"><h2>${esc(section.title)}</h2><span class="interpretation-kind concept">PDF ${pageRanges(section.pages)}</span></div>${renderSectionBody(id,section,pages)}</section>`;
+  return `<section class="interpretation-section" id="${sectionId}"><div class="study-section-heading"><h2>${esc(section.title)}</h2><span class="interpretation-kind concept">PDF ${pageRanges(section.pages)}</span></div>${renderSectionBody(id,section,pages,slides)}</section>`;
 }
 function bindFocusToggle(main, side) {
   const button=main.querySelector('#focus-toggle');
@@ -162,12 +217,13 @@ export async function showInterpretation(id,{decks,main,side,loadDeck,navBase,is
     ${deck.phase==='foundation'?`<a class="summary-open-original" href="${interpretationHref(id)}${compact?'/full':''}">${compact?'完整串讲':'核心回顾'} ${icon('chevron')}</a>`:''}</div></div>
     ${full&&deck.phase==='foundation'?'<div class="notice">这里保留原有完整串讲，期末可优先阅读核心回顾。</div>':''}
     ${guide}</header>
-    <div class="interpretation-sections">${sections.map((s,i)=>renderSection(id,s,i,pages)).join('')}</div>
+    <div class="interpretation-sections">${sections.map((s,i)=>renderSection(id,s,i,pages,deck.sourceMode!=='study')).join('')}</div>
     <section class="interpretation-connections"><h2>连接新旧知识</h2>${summary.connections.map(p=>`<p>${rich(p)}</p>`).join('')}</section>
     ${callout('key','考前自查',`<ol>${summary.examChecklist.map(p=>`<li>${rich(p)}</li>`).join('')}</ol><p class="callout-note">原创练习，题量与正式考试无关。</p>`,' id="interpretation-checklist"')}
     <nav class="pager" aria-label="其他讲义总结">${index>0?`<a href="${interpretationHref(decks[index-1].id)}"><small>上一章</small>${esc(decks[index-1].title)}</a>`:'<span></span>'}${index<decks.length-1?`<a href="${interpretationHref(decks[index+1].id)}"><small>下一章</small>${esc(decks[index+1].title)}</a>`:'<a href="#/interpretations">返回复习目录</a>'}</nav></article>`;
   main.querySelector('#print-interpretation').onclick=()=>window.print();
   bindFocusToggle(main,side);
+  bindSlides(main.querySelector('.interpretation'),id,pages);
   bindChapterNavigation(main,side);
 }
 export function interpretationBanner(id){return `<div class="interpretation-reader-entry"><a href="${interpretationHref(id)}">本讲期末复习总结 <span aria-hidden="true">→</span></a><p class="reader-history-update" hidden></p></div>`}

@@ -1,5 +1,5 @@
-import {interpretationHref} from './interpretations.js?v=20261202-md';
-import {daysUntilExam} from './navigation.js?v=20261202-md';
+import {interpretationHref} from './interpretations.js?v=20261202-slides';
+import {daysUntilExam} from './navigation.js?v=20261202-slides';
 
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g,
   char => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[char]));

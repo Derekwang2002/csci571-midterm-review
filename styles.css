@@ -31,6 +31,8 @@
   --serif: var(--sans);
   --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, monospace;
   --sidebar: clamp(232px,17vw,276px);
+  /* Reading text grows with wide screens: 16px up to about 1280px wide, 18.5px from about 1730px. */
+  --read: clamp(16px, calc(.55vw + 9px), 18.5px);
   --edge: clamp(12px,1.15vw,20px);
   --start: calc(var(--edge) + var(--sidebar) + clamp(18px,1.9vw,32px));
   --surface: rgb(255 255 255 / .94);
@@ -69,7 +71,7 @@ summary::-webkit-details-marker { display: none }
 .callout { --c: #1f5fbf; margin: 20px 0; padding: 2px 0 2px 16px; border-left: 3px solid var(--c); color: var(--ink); line-height: 1.8 }
 .callout-warn { --c: #9a6700 }
 .callout-quiz { --c: #1a7f37 }
-.callout-title { display: flex; align-items: center; gap: 7px; margin: 0 0 2px !important; color: var(--c); font-size: 14px; font-weight: 650; line-height: 1.6 }
+.callout-title { display: flex; align-items: center; gap: 7px; margin: 0 0 2px !important; color: var(--c); font-size: .875em; font-weight: 650; line-height: 1.6 }
 .callout-title svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
 .callout p { margin: 2px 0 }
 .callout ul, .callout ol { margin: 2px 0 0; padding-left: 20px }
@@ -201,10 +203,10 @@ mark { padding: 0 1px; border-radius: 3px; color: inherit; background: rgb(255 2
 .interpretation-reader-entry { font-size: 14px; margin: 12px 0 0 }
 .interpretation-reader-entry > a,.external,.resume { color: var(--accent-strong); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: transparent }
 .interpretation-reader-entry > a:hover,.external:hover,.resume:hover { text-decoration-color: currentColor }
-.reader-layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(250px,29%); gap: clamp(24px,3vw,52px); margin: 24px 0 0 }
-.lesson { min-width: 0; max-width: 78ch }
-.lead { margin: 0 0 20px; line-height: 1.8; font-size: 18px; font-weight: 600; color: var(--ink) }
-.lesson-body { font-size: 16px; line-height: 1.9; overflow-wrap: anywhere; color: #2a3341 }
+.reader-layout { --gap: clamp(24px,3vw,52px); display: grid; grid-template-columns: minmax(0,44em) clamp(280px, calc(100% - 44em - var(--gap)), 720px); gap: var(--gap); margin: 24px 0 0; font-size: var(--read) }
+.lesson { min-width: 0 }
+.lead { margin: 0 0 20px; line-height: 1.8; font-size: 1.125em; font-weight: 600; color: var(--ink) }
+.lesson-body { line-height: 1.9; overflow-wrap: anywhere; color: #2a3341 }
 .lesson-body p { margin: 0 0 14px }
 .lesson :not(pre)>code, .example-note code { font: .9em var(--mono); padding: 1px 5px; color: var(--accent-ink); background: rgb(37 99 201 / .07); border-radius: 5px; overflow-wrap: anywhere }
 .study-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px 22px; margin: 22px 0 }
@@ -303,12 +305,19 @@ dialog[open] { animation: pop-in .22s var(--ease) }
 dialog::backdrop { background: rgb(16 22 32 / .72); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px) }
 dialog img { display: block; max-width: 100%; max-height: calc(94vh - 72px); object-fit: contain; border-radius: 8px }
 .close-image { position: absolute; top: 10px; right: 12px }
+.slide-nav { position: absolute; top: 10px; left: 12px; right: 130px; display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; color: var(--muted) }
+.slide-nav button { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; font-size: 20px; line-height: 1 }
+.slide-nav #slide-count { min-width: 3.2em; text-align: center; font-variant-numeric: tabular-nums }
+.slide-nav #slide-caption { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ink); font-weight: 600 }
+.slide-nav a { flex: none; color: var(--accent-strong); font-weight: 550 }
+.slide-nav a:hover { text-decoration: underline; text-underline-offset: 3px }
 .preview-frame { width: 100%; height: 200px; border: 1px solid var(--line); background: white; border-radius: 10px; margin-top: 10px }
 .print-button { font-size: 13px }
 #nav-shade { position: fixed; inset: 0; z-index: 32; padding: 0; border: 0; border-radius: 0; background: rgb(16 22 32 / .32); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); transform: none !important }
 @media (max-width: 1190px) {
   .exam-label small { display: none }
   .reader-layout { grid-template-columns: minmax(0,1fr) }
+  .lesson { max-width: 46em }
   .reader-layout > .source-panel { display: none }
   .mobile-source { display: block; margin: 15px 0; color: var(--ink) }
   .mobile-source .source-panel { margin-top: 9px; position: static; max-width: 600px }
@@ -336,7 +345,7 @@ dialog img { display: block; max-width: 100%; max-height: calc(94vh - 72px); obj
   .reader-top { gap: 8px }
   .page-number { font-size: 13px; padding: 2px 9px }
   .reader-meta { font-size: 12px }
-  .lead { font-size: 17px; padding-left: 13px }
+  .lead { font-size: 17px }
   .list-row { gap: 9px; padding-inline: 8px }
   .list-row .pill { font-size: 11px; padding: 1px 6px }
   .toolbar { gap: 8px; display: grid; grid-template-columns: max-content minmax(0,1fr) }
@@ -349,6 +358,8 @@ dialog img { display: block; max-width: 100%; max-height: calc(94vh - 72px); obj
   .quiz-score { width: 88px; height: 88px }
   .section-share > .lesson-body { padding-inline: 14px }
   .to-top { bottom: 18px }
+  .slide-nav #slide-caption { display: none }
+  .slide-nav { justify-content: flex-start }
 }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior: auto !important; transition: none !important; animation-duration: .01ms !important; animation-delay: 0s !important }
