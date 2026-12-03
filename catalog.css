@@ -76,7 +76,7 @@
   cursor: pointer; color: var(--catalog-muted); font-size: 13px; list-style: none; padding: 5px 10px; border-radius: 8px;
 }
 .catalog-scope summary:hover, .catalog-scope[open] summary { color: var(--catalog-ink); background: var(--hover); }
-.catalog-scope summary::-webkit-details-marker { display: none; }
+.catalog-scope summary::before { content: none; }
 .catalog-scope summary::after {
   display: inline-block; content: ""; width: 6px; height: 6px; margin: 0 2px 3px 7px;
   border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);

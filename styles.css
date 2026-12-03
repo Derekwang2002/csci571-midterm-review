@@ -60,6 +60,20 @@ button:active:not(:disabled) { background: var(--selected); transform: scale(.98
 button:disabled { opacity: .5; cursor: default }
 :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
 :where(button,a,summary) { transition: background-color .16s ease, border-color .16s ease, color .16s ease, box-shadow .18s ease, transform .14s var(--ease) }
+/* Disclosures: a drawn chevron replaces the browser triangle everywhere. */
+summary { list-style: none }
+summary::-webkit-details-marker { display: none }
+:where(summary)::before { content: ""; display: inline-block; flex: none; width: 6px; height: 6px; margin: 0 10px 0 1px; border: solid var(--chevron, currentColor); border-width: 0 1.6px 1.6px 0; vertical-align: .18em; transform: rotate(-45deg); transition: transform .18s var(--ease) }
+:where(details[open] > summary)::before { transform: translate(1px,-2px) rotate(45deg) }
+/* Small toggles read as buttons: answers in soft blue, references as a neutral outline. */
+:is(.quiz-block details, .experiment-challenge details, .mobile-source, .interpretation-refs, .raw-source, .lab-raw-result, .lab-general-rules) > summary {
+  display: inline-flex; align-items: center; width: fit-content; max-width: 100%; min-height: 32px; padding: 4px 14px 4px 12px;
+  border: 1px solid var(--line); border-radius: 999px; background: rgb(255 255 255 / .72); color: var(--muted); font-size: 13px; font-weight: 500; line-height: 1.5 }
+:is(.quiz-block details, .experiment-challenge details, .mobile-source, .interpretation-refs, .raw-source, .lab-raw-result, .lab-general-rules) > summary::before { margin-right: 9px }
+:is(.quiz-block details, .experiment-challenge details, .mobile-source) > summary { border-color: var(--soft-line); background: var(--soft); color: var(--accent-strong); font-weight: 600 }
+:is(.quiz-block details, .experiment-challenge details, .mobile-source) > summary:hover { background: rgb(37 99 201 / .14); color: var(--accent-ink) }
+:is(.interpretation-refs, .raw-source, .lab-raw-result, .lab-general-rules) > summary:hover,
+:is(.interpretation-refs, .raw-source, .lab-raw-result, .lab-general-rules)[open] > summary { border-color: var(--soft-line); background: var(--soft); color: var(--accent-strong) }
 .primary, .primary:hover {
   color: #fff; border-color: #1f58b9;
   background: linear-gradient(180deg, #3170d8, #2461c7);
@@ -130,7 +144,7 @@ p { margin: 10px 0; text-wrap: pretty }
 .deck-group summary, .side-heading { color: var(--muted); font-size: 12px; font-weight: 620; line-height: 1.55; letter-spacing: .02em }
 .deck-group summary { display: flex; align-items: center; gap: 7px; padding: 6px 11px; list-style: none; border-radius: 8px }
 .deck-group summary:hover { color: var(--ink) }
-.deck-group summary::-webkit-details-marker { display: none }
+.deck-group summary::before { content: none }
 .deck-group summary small { margin-left: auto; padding: 0 6px; border-radius: 6px; background: var(--selected); font: 500 11px/18px var(--mono); color: var(--muted); letter-spacing: 0 }
 .deck-group summary::after { content: ''; width: 5px; height: 5px; margin: 0 3px 2px 1px; border: solid currentColor; border-width: 0 1.4px 1.4px 0; transform: rotate(-45deg); transition: transform .18s var(--ease) }
 .deck-group[open] summary::after { transform: rotate(45deg); margin-bottom: 4px }
@@ -218,7 +232,6 @@ mark { padding: 0 1px; border-radius: 3px; color: inherit; background: rgb(255 2
 .source-caption,.reading-hint,.source-panel .external { color: var(--muted); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; margin: 9px 0 }
 .source-panel .external { display: block; color: var(--accent-strong) }
 .source-panel details { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px }
-.source-panel summary:hover { color: var(--accent-strong) }
 .source-text { overflow: auto; max-height: 38vh; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.65 var(--mono) }
 .mobile-source { display: none }
 .code-box { background: #162030; color: #e8eef8; border: 1px solid #0f1724; border-radius: 12px; overflow: hidden; margin: 18px 0 8px; min-width: 0; box-shadow: var(--shadow-md) }
@@ -228,7 +241,6 @@ mark { padding: 0 1px; border-radius: 3px; color: inherit; background: rgb(255 2
 .code-box pre { font: 13px/1.8 var(--mono); padding: 16px 18px; margin: 0; max-height: 550px; overflow: auto; scrollbar-color: #3a475b transparent }
 .example-note { font-size: 14px }
 .quiz-block details,#quiz-answer .answer { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px }
-.quiz-block summary { color: var(--accent-strong); font-size: 14px; font-weight: 550 }
 .answer { padding-top: 8px; line-height: 1.8 }
 .reader-actions,.score-row,.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
 .reader-actions,.score-row { margin-top: 24px }
@@ -256,7 +268,6 @@ mark { padding: 0 1px; border-radius: 3px; color: inherit; background: rgb(255 2
 .quiz-counter { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--selected); font-variant-numeric: tabular-nums }
 .section-share { margin: 4px 0 22px; border: 1px solid var(--line); border-radius: var(--r-lg); background: rgb(255 255 255 / .55) }
 .section-share > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 12px 16px; list-style: none; border-radius: var(--r-lg); color: var(--ink); font-size: 14px; font-weight: 620 }
-.section-share > summary::-webkit-details-marker { display: none }
 .section-share > summary::before { content: ""; align-self: center; width: 6px; height: 6px; margin-right: 2px; border: solid var(--accent); border-width: 0 1.6px 1.6px 0; transform: rotate(-45deg); transition: transform .18s var(--ease) }
 .section-share[open] > summary::before { transform: rotate(45deg) }
 .section-share > summary:hover { background: rgb(255 255 255 / .7) }
@@ -314,7 +325,6 @@ dialog img { display: block; max-width: 100%; max-height: calc(94vh - 72px); obj
   .reader-layout { grid-template-columns: minmax(0,1fr) }
   .reader-layout > .source-panel { display: none }
   .mobile-source { display: block; margin: 15px 0; color: var(--ink) }
-  .mobile-source > summary { color: var(--accent-strong); font-size: 14px; font-weight: 550 }
   .mobile-source .source-panel { margin-top: 9px; position: static; max-width: 600px }
 }
 @media (max-width: 840px) {

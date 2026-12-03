@@ -1,4 +1,4 @@
-import {predictionByDeck} from './prediction-labs.js?v=20261126-ux';
+import {predictionByDeck} from './prediction-labs.js?v=20261128-ui';
 import {renderFlow, renderScenario} from './study-figures.js?v=20261125';
 const VERSION = '20261125';
 const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -125,7 +125,7 @@ export async function showInterpretation(id,{decks,main,side,loadDeck,navBase,is
   const index=decks.indexOf(deck);
   const quizCount=sections.filter(s=>s.question).length;
   // This disclosure stays first to preserve the saved indexes for every details element.
-  const guide=`<details class="interpretation-coverage"><summary>学习目标与${compact?'核心页对照':'全页覆盖对照'}</summary><div class="study-guide-body">
+  const guide=`<details class="interpretation-coverage"><summary><span>学习目标与${compact?'核心页对照':'全页覆盖对照'}</span><small>${summary.goals.length} 个目标 · ${mappedPages.length} 页${compact?'精选':''}</small></summary><div class="study-guide-body">
     <section class="interpretation-goals"><h2>复习目标</h2><ul>${summary.goals.map(g=>`<li>${rich(g)}</li>`).join('')}</ul></section>
     ${!compact?historyNotice():''}
     <h2>讲义页码</h2><p>${compact?'本章精选核心页，可点页码查看详解。':'页码按 PDF 阅读器顺序，可点页码查看详解。'}</p><div class="coverage-grid">${mappedPages.map(p=>{const section=pageMap.get(p.page);return `<a href="#/deck/${id}/${p.page}" class="${section.kind!=='concept'?'coverage-history':''}" title="${esc(p.title)} → ${esc(section.title)}">P${p.page}<span>${esc(kinds[section.kind])}</span></a>`}).join('')}</div></div></details>`;

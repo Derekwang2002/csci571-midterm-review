@@ -39,12 +39,15 @@
 }
 .lab-path {
   margin: 18px 0 22px;
-  border-block: 1px solid var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: rgb(255 255 255 / .55);
   font-size: 13px;
 }
-.lab-path summary { cursor: pointer; padding: 12px 0; color: var(--ink); font-weight: 600; }
+.lab-path summary { padding: 11px 16px; border-radius: var(--r-lg); color: var(--ink); font-size: 14px; font-weight: 620; --chevron: var(--accent); }
+.lab-path summary:hover { background: rgb(255 255 255 / .7); }
 .lab-path summary small { margin-left: 4px; color: var(--muted); font-size: 12px; font-weight: 400; }
-.lab-path ol { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2px 30px; margin: 0; padding: 0 16px 14px 25px; }
+.lab-path ol { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2px 30px; margin: 0; padding: 2px 20px 16px 50px; }
 .lab-path li { line-height: 1.65; }
 .lab-path li::marker { color: var(--muted); font-variant-numeric: tabular-nums; }
 .lab-path a { display: inline-block; padding: 4px 0; }
@@ -108,11 +111,14 @@
   .laboratory-card-meta { display: flex; align-items: baseline; gap: 10px; }
   .laboratory-card-bottom { justify-content: space-between; text-align: left; }
 }
-.lab-mapping {border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:25px 0;color:var(--muted);font-size:12px}
-.lab-mapping>summary {cursor:pointer;padding:15px 0;line-height:1.9}
+.lab-mapping {border:1px solid var(--line);border-radius:var(--r-lg);background:rgb(255 255 255 / .55);margin:25px 0;color:var(--muted);font-size:12px}
+.lab-mapping>summary {padding:10px 16px;border-radius:var(--r-lg);line-height:1.9;--chevron:var(--accent)}
+.lab-mapping>summary:hover {background:rgb(255 255 255 / .7)}
+.lab-mapping[open]>summary>b {display:none}
+.lab-mapping>summary:hover>span {color:var(--accent-strong)}
 .lab-mapping>summary>span {color:var(--ink);font-weight:600;margin-right:10px}
 .lab-mapping>summary>b {font-size:10px;font-weight:400;display:inline-block;margin-left:15px;color:var(--accent)}
-.lab-mapping>div {padding:0 0 15px;display:grid;gap:16px}
+.lab-mapping>div {padding:2px 18px 16px;display:grid;gap:16px}
 .lab-mapping strong {font-size:12px;font-weight:500;color:var(--ink)}
 .lab-page-links {display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .lab-page-links a {border:1px solid var(--line);padding:4px 10px;border-radius:7px;line-height:1.5;background:rgb(255 255 255 / .6)}
@@ -160,7 +166,6 @@
 .experiment-challenge>p {display:flex;gap:18px;align-items:baseline;font-size:14px;line-height:1.9;margin:0 0 12px}
 .experiment-challenge>p>span {font:500 14px/1.5 var(--sans, system-ui, sans-serif);color:var(--muted);flex-shrink:0}
 .experiment-challenge details {margin-left:38px;font-size:13px;line-height:1.9}
-.experiment-challenge summary {cursor:pointer;color:var(--accent);font-size:12px}
 .experiment-challenge details p {background:rgb(255 255 255 / .8);border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0 0;line-height:2}
 .related-labs {margin:26px 0;padding:20px 22px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card);box-shadow:var(--shadow-sm)}
 .related-labs>a:hover {color:var(--accent-ink)}
@@ -214,10 +219,9 @@
 .lab-feedback-row strong {font-weight:500}
 .lab-feedback-row small {display:none}
 .lab-general-rules {padding:16px 0;color:var(--muted);font-size:13px;border-bottom:1px solid var(--line)}
-.lab-general-rules summary {cursor:pointer;color:var(--accent);margin-bottom:12px}
+.lab-general-rules[open]>summary {margin-bottom:12px}
 .lab-general-rules p {max-width:850px}
 .lab-raw-result {margin-top:16px;min-width:0;border-top:1px solid var(--line);padding-top:12px}
-.lab-raw-result>summary {cursor:pointer;color:var(--accent);font-size:12px;line-height:1.8}
 @media(max-width:700px){.lab-verdict{padding:13px 17px;display:block}.lab-verdict>span{display:block;margin-bottom:4px}.lab-verdict strong{font-size:13px}.lab-feedback-head{display:none}.lab-feedback-row{grid-template-columns:1fr;gap:9px;padding:16px}.lab-feedback-row small{display:block;font-size:10px;color:var(--muted);margin-bottom:2px}.lab-feedback h3{padding:14px 16px}}
 
 /* Protocol labs keep the message flow, storage and current result visible. */

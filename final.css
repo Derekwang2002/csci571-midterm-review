@@ -64,23 +64,14 @@
 .interpretation-actions button:hover, .interpretation-actions a:hover { background: var(--soft); }
 .interpretation-actions button:hover, .interpretation-actions a:hover,
 .study-links a:hover, .study-directory .interpretation-index a:hover h3 { color: var(--accent); }
-.interpretation-coverage { margin: 0; padding: 0; border: 0; font-size: 13px; }
-.interpretation-coverage > summary, .interpretation-refs > summary {
-  width: fit-content;
-  cursor: pointer;
-  color: var(--muted);
-  padding-block: 5px;
-  line-height: 1.6;
-}
-.interpretation-coverage > summary:hover, .interpretation-refs > summary:hover { color: var(--accent); }
-.study-guide-body {
-  margin-top: 10px;
-  padding: 18px 22px;
-  border-radius: var(--r-lg);
-  border: 1px solid var(--line);
-  background: var(--card);
-  box-shadow: var(--shadow-sm);
-}
+.interpretation-coverage { margin: 0; border: 1px solid var(--line); border-radius: var(--r-lg); background: rgb(255 255 255 / .55); font-size: 13px; }
+.interpretation-coverage > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 11px 16px; border-radius: var(--r-lg); color: var(--ink); font-size: 14px; font-weight: 620; line-height: 1.6; --chevron: var(--accent); }
+.interpretation-coverage > summary::before { margin: 0 2px 0 1px; }
+.interpretation-coverage > summary small { color: var(--muted); font-size: 12.5px; font-weight: 400; }
+.interpretation-coverage > summary:hover { background: rgb(255 255 255 / .7); }
+.interpretation-coverage[open] { background: var(--card); box-shadow: var(--shadow-sm); }
+.interpretation-coverage[open] > summary { border-radius: var(--r-lg) var(--r-lg) 0 0; }
+.study-guide-body { padding: 6px 22px 20px; }
 .study-guide-body h2 { margin: 0 0 8px; font: 600 15px/1.5 var(--sans); }
 .study-guide-body > p { color: var(--muted); margin: 0; }
 .interpretation-goals { padding: 0; margin: 0 0 16px; background: transparent; }
@@ -162,7 +153,8 @@
 }
 .interpretation-history { margin: 8px 0 18px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow-xs); }
 .interpretation-history > summary:hover strong { color: var(--accent-ink); }
-.interpretation-history > summary { padding: 12px 16px; color: var(--ink); }
+.interpretation-history > summary { padding: 12px 16px; border-radius: var(--r-lg); color: var(--ink); --chevron: var(--accent); }
+.interpretation-history > summary:hover { background: rgb(255 255 255 / .7); }
 .interpretation-history > summary strong { display: inline; margin-inline: 9px; font-weight: 550; font-size: 15px; }
 .interpretation-history > summary .interpretation-kind, .interpretation-history > summary small { letter-spacing: 0; font-size: 12px; color: var(--muted); }
 .interpretation-history-body { padding: 0 16px 16px; color: var(--ink); }
@@ -278,8 +270,6 @@
 .interpretation .quiz-block .block-label { display: inline-block; padding: 1px 9px; border-radius: 6px; color: var(--accent-strong); background: var(--soft); font: 620 12.5px/1.6 var(--sans); }
 .interpretation .quiz-block p { margin: 7px 0; color: var(--ink); font-size: 16px; }
 .interpretation .quiz-block details { border-top: 1px solid var(--line); margin: 12px 0 0; padding-top: 9px; }
-.interpretation .quiz-block summary { width: fit-content; cursor: pointer; color: var(--accent-strong); font-size: 14px; font-weight: 550; }
-.interpretation .quiz-block summary:hover { color: var(--accent-ink); }
 .interpretation .quiz-block .answer { color: var(--ink); background: transparent; line-height: 1.8; margin-top: 10px; }
 .interpretation .example-note { color: var(--muted); font-size: 14px; line-height: 1.75; }
 .interpretation .example-note strong { color: var(--ink); }
