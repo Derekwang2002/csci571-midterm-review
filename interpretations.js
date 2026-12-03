@@ -1,6 +1,6 @@
-import {predictionByDeck} from './prediction-labs.js?v=20261202-slides';
+import {predictionByDeck} from './prediction-labs.js?v=20261202-soft';
 import {renderFlow, renderScenario} from './study-figures.js?v=20261125';
-const VERSION = '20261125';
+const VERSION = '20261203-plain';
 const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rich = value => esc(value).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
 const loaded = new Map();

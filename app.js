@@ -1,11 +1,11 @@
-import {initNavigation} from './navigation.js?v=20261202-slides';
-import {renderCatalog, bindCatalog} from './catalog.js?v=20261202-slides';
+import {initNavigation} from './navigation.js?v=20261202-soft';
+import {renderCatalog, bindCatalog} from './catalog.js?v=20261203-plain';
 import {createProgressStore, PROGRESS_PREFIX} from './progress.js?v=20261018-final';
 import {createReadingTracker} from './reading-progress.js?v=20261018-final';
 import {resumeBanner, showProgress} from './progress-view.js?v=20261125-ui';
-import {renderLab, relatedLabLinks, labs} from './labs.js?v=20261202-slides';
+import {renderLab, relatedLabLinks, labs} from './labs.js?v=20261202-soft';
 import {renderFlow, renderScenario, selectScenario} from './study-figures.js?v=20261125';
-import {callout, getInterpretation, interpretationHref, interpretationIndex, showInterpretation, interpretationBanner, markHistoricalPage, studyGroups} from './interpretations.js?v=20261202-slides';
+import {callout, getInterpretation, interpretationHref, interpretationIndex, showInterpretation, interpretationBanner, markHistoricalPage, studyGroups} from './interpretations.js?v=20261203-plain';
 const $ = (s, root=document) => root.querySelector(s);
 const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rich = s => esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
@@ -27,7 +27,7 @@ const isFinalCore=(d,p)=>d.phase==='new'?p.priority==='core':d.corePages?.includ
 const finalQuizQuestion=(d,p)=>d.phase==='foundation'?(d.coreQuestion?.page===p.page?d.coreQuestion:null):d.phase==='new'&&p.priority==='core'?p.question:null;
 const pct=d=>Math.round([...state.done].filter(k=>k.startsWith(d.id+':')).length/d.count*100);
 const pill=p=>`<span class="pill ${esc(p)}">${labels[p]||'复习'}</span>`;
-async function fetchJSON(path){const r=await fetch(`${path}?v=20261125`);if(!r.ok)throw new Error(`无法载入 ${path} (${r.status})`);return r.json()}
+async function fetchJSON(path){const r=await fetch(`${path}?v=20261203-plain`);if(!r.ok)throw new Error(`无法载入 ${path} (${r.status})`);return r.json()}
 async function loadDeck(id){return cache[id]??(cache[id]=await fetchJSON(`content/${id}.json`))}
 async function loadAll(){return allPromise??(allPromise=Promise.all(decks.map(d=>loadDeck(d.id))).catch(error=>{allPromise=null;throw error}))}
 function toast(s){$('#toast').textContent=s;$('#toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').classList.remove('show'),2500)}

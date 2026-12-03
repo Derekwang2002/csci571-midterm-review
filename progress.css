@@ -81,7 +81,7 @@
 
 .progress-backup-actions button.primary { color: white; border-color: var(--accent); }
 .progress-file-label { color: var(--ink); background: var(--control); overflow: hidden; }
-.progress-file-label:hover { background: #fff; border-color: var(--line-strong); }
+.progress-file-label:hover { background: var(--card); border-color: var(--line-strong); }
 .progress-file-label input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .progress-file-label:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .progress-backup .progress-storage-note { font-size: 12px; }
