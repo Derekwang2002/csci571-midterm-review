@@ -1,9 +1,19 @@
-import {predictionByDeck} from './prediction-labs.js?v=20261128-ui';
+import {predictionByDeck} from './prediction-labs.js?v=20261202-md';
 import {renderFlow, renderScenario} from './study-figures.js?v=20261125';
 const VERSION = '20261125';
 const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rich = value => esc(value).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
 const loaded = new Map();
+const calloutIcons = {
+  key: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/>',
+  warn: '<path d="M12 4 3 19.5h18z"/><path d="M12 10v4.5M12 17h.01"/>',
+  quiz: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17h.01"/>'
+};
+/* Key points render like Markdown alerts: a colored bar, a labelled title, then the body. */
+export const callout = (kind, title, body, attrs = '') =>
+  `<aside class="callout callout-${kind}"${attrs}><p class="callout-title"><svg viewBox="0 0 24 24" aria-hidden="true">${calloutIcons[kind]}</svg>${title}</p>${body}</aside>`;
+const FOCUS_KEY = '571-focus';
+function readFocus() { try { return localStorage.getItem(FOCUS_KEY) === '1'; } catch { return false; } }
 const kinds = {concept:'重点理解',background:'背景 · 按需查阅',history:'发展历史 · 可跳过',admin:'课程安排'};
 export const interpretationHref = id => `#/interpretations${id?'/'+id:''}`;
 function getSummary(folder,id) {
@@ -61,8 +71,8 @@ function renderSectionBody(id, section, pages) {
   return `${section.paragraphs.map((p,i)=>`<p>${rich(p)}</p>${i===0?renderFlow(section.figure):''}`).join('')}
     ${renderScenario(id,section.pages)}${renderTable(section.table)}
     ${section.example?`<div class="code-box"><div class="code-toolbar"><span>${esc(section.example.lang)} · 推一遍结果</span></div><pre><code>${esc(section.example.code)}</code></pre></div><p class="example-note"><strong>结果与原因</strong> ${rich(section.example.explanation)}</p>`:''}
-    <ul class="interpretation-points">${section.takeaways.map(p=>`<li>${rich(p)}</li>`).join('')}</ul>
-    ${section.question?`<section class="quiz-block"><span class="block-label">自测</span><p>${rich(section.question.prompt)}</p><details><summary>查看答案与原因</summary><div class="answer">${rich(section.question.answer)}</div></details></section>`:''}
+    ${callout('key','重点',`<ul>${section.takeaways.map(p=>`<li>${rich(p)}</li>`).join('')}</ul>`)}
+    ${section.question?callout('quiz','自测',`<p>${rich(section.question.prompt)}</p><details><summary>查看答案与原因</summary><div class="answer">${rich(section.question.answer)}</div></details>`):''}
     ${section.links?.length?`<div class="study-links">${section.links.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)} ↗</a>`).join('')}</div>`:''}
     ${renderReferences(id,section,pages)}`;
 }
@@ -73,6 +83,19 @@ function renderSection(id, section, index, pages) {
   }
   return `<section class="interpretation-section" id="${sectionId}"><div class="study-section-heading"><h2>${esc(section.title)}</h2><span class="interpretation-kind concept">PDF ${pageRanges(section.pages)}</span></div>${renderSectionBody(id,section,pages)}</section>`;
 }
+function bindFocusToggle(main, side) {
+  const button=main.querySelector('#focus-toggle');
+  button.addEventListener('click',()=>{
+    const on=button.getAttribute('aria-pressed')!=='true';
+    const topbar=document.querySelector('.topbar')?.getBoundingClientRect().bottom??80;
+    const anchor=window.scrollY>0?[...main.querySelectorAll('.interpretation-section')].find(s=>s.getBoundingClientRect().bottom>topbar+40):null;
+    button.setAttribute('aria-pressed',String(on));
+    main.querySelector('.interpretation').classList.toggle('is-focus',on);
+    side.querySelector('.interpretation-toc')?.classList.toggle('is-focus',on);
+    try{localStorage.setItem(FOCUS_KEY,on?'1':'0')}catch{}
+    anchor?.scrollIntoView({block:'start'});
+  });
+}
 function bindChapterNavigation(main, side) {
   const toc=side.querySelector('.interpretation-toc');
   const buttons=[...toc.querySelectorAll('[data-scroll]')];
@@ -82,7 +105,7 @@ function bindChapterNavigation(main, side) {
     frame=0;
     const boundary=Math.max((document.querySelector('.topbar')?.getBoundingClientRect().bottom??80)+26,window.innerHeight*.3);
     const atEnd=window.scrollY>0 && window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-2;
-    const index=atEnd?sections.length-1:sections.findLastIndex((section,i)=>i===0||section.getBoundingClientRect().top<=boundary);
+    const index=atEnd?sections.length-1:sections.findLastIndex((section,i)=>i===0||(section.getClientRects().length>0&&section.getBoundingClientRect().top<=boundary));
     const next=buttons[index];
     if(next===current)return;
     current?.removeAttribute('aria-current');
@@ -129,19 +152,22 @@ export async function showInterpretation(id,{decks,main,side,loadDeck,navBase,is
     <section class="interpretation-goals"><h2>复习目标</h2><ul>${summary.goals.map(g=>`<li>${rich(g)}</li>`).join('')}</ul></section>
     ${!compact?historyNotice():''}
     <h2>讲义页码</h2><p>${compact?'本章精选核心页，可点页码查看详解。':'页码按 PDF 阅读器顺序，可点页码查看详解。'}</p><div class="coverage-grid">${mappedPages.map(p=>{const section=pageMap.get(p.page);return `<a href="#/deck/${id}/${p.page}" class="${section.kind!=='concept'?'coverage-history':''}" title="${esc(p.title)} → ${esc(section.title)}">P${p.page}<span>${esc(kinds[section.kind])}</span></a>`}).join('')}</div></div></details>`;
-  main.innerHTML=`<article class="interpretation" id="interpretation-start" data-reading-edition="${compact?'final-core':'full'}">
+  const focus=readFocus();
+  side.querySelector('.interpretation-toc').classList.toggle('is-focus',focus);
+  main.innerHTML=`<article class="interpretation${focus?' is-focus':''}" id="interpretation-start" data-reading-edition="${compact?'final-core':'full'}">
     <header class="chapter-header"><div class="breadcrumb"><a href="#/interpretations">期末复习</a><span>/</span>${esc(deck.title)}</div>
     <h1>${esc(summary.title)}</h1><p class="interpretation-intro">${rich(summary.intro)}</p>
     <div class="chapter-toolbar"><ul class="chapter-facts" aria-label="章节信息"><li>${pageMap.size} 页${compact?'精选':''}</li><li>${sections.length} 节</li>${quizCount?`<li>${quizCount} 道自测</li>`:''}</ul>
-    <div class="interpretation-actions">${experiment?`<a class="summary-open-original" href="#/lab/${esc(experiment.id)}">本章预测实验 ${icon('arrow')}</a>`:''}<a href="${originalHref}" class="summary-open-original">${icon('book')}${original}</a><button id="print-interpretation">${icon('print')}打印本章</button>
+    <div class="interpretation-actions"><button type="button" class="focus-toggle" id="focus-toggle" aria-pressed="${focus}" title="只显示每节的重点与自测"><span class="focus-switch" aria-hidden="true"></span>只看重点</button>${experiment?`<a class="summary-open-original" href="#/lab/${esc(experiment.id)}">本章预测实验 ${icon('arrow')}</a>`:''}<a href="${originalHref}" class="summary-open-original">${icon('book')}${original}</a><button id="print-interpretation">${icon('print')}打印本章</button>
     ${deck.phase==='foundation'?`<a class="summary-open-original" href="${interpretationHref(id)}${compact?'/full':''}">${compact?'完整串讲':'核心回顾'} ${icon('chevron')}</a>`:''}</div></div>
     ${full&&deck.phase==='foundation'?'<div class="notice">这里保留原有完整串讲，期末可优先阅读核心回顾。</div>':''}
     ${guide}</header>
     <div class="interpretation-sections">${sections.map((s,i)=>renderSection(id,s,i,pages)).join('')}</div>
     <section class="interpretation-connections"><h2>连接新旧知识</h2>${summary.connections.map(p=>`<p>${rich(p)}</p>`).join('')}</section>
-    <section class="interpretation-checklist" id="interpretation-checklist"><h2>考前自查</h2><p class="muted">原创练习，题量与正式考试无关。</p><ol>${summary.examChecklist.map(p=>`<li>${rich(p)}</li>`).join('')}</ol></section>
+    ${callout('key','考前自查',`<ol>${summary.examChecklist.map(p=>`<li>${rich(p)}</li>`).join('')}</ol><p class="callout-note">原创练习，题量与正式考试无关。</p>`,' id="interpretation-checklist"')}
     <nav class="pager" aria-label="其他讲义总结">${index>0?`<a href="${interpretationHref(decks[index-1].id)}"><small>上一章</small>${esc(decks[index-1].title)}</a>`:'<span></span>'}${index<decks.length-1?`<a href="${interpretationHref(decks[index+1].id)}"><small>下一章</small>${esc(decks[index+1].title)}</a>`:'<a href="#/interpretations">返回复习目录</a>'}</nav></article>`;
   main.querySelector('#print-interpretation').onclick=()=>window.print();
+  bindFocusToggle(main,side);
   bindChapterNavigation(main,side);
 }
 export function interpretationBanner(id){return `<div class="interpretation-reader-entry"><a href="${interpretationHref(id)}">本讲期末复习总结 <span aria-hidden="true">→</span></a><p class="reader-history-update" hidden></p></div>`}
